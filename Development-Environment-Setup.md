@@ -63,31 +63,45 @@ Then install the [native tools](#native-tools).
 
 ## Dependency extras and groups
 
-Provider integrations are **extras** (installable with `uv tool install` and `pip`), development tools are a **dependency group**.
+Every provider backend has its own **extra**; development tools are a **dependency group**. The core install has no provider libraries and every command still loads: a provider whose extra is missing stops with `... requires the '<extra>' extra. Install it with: pip install 'npdb[<extra>]'`. Missing system tools (`git`, `git-annex`, `dcm2niix`, `bids-validator-rust`) are reported the same way.
 
-| Install | Command | Provides |
-|---------|---------|----------|
-| Core CLI | `uv sync --active` | `npdb`, Neurobagel `bagel`, PyBIDS, Mendeley and Figshare providers |
-| Downloads | `uv sync --active --extra download` | `git` + `gitea` extras, needed by `npdb download` |
-| One provider | `uv sync --active --extra openneuro` | `git`, `gitea`, `kaggle`, `midrc`, `openneuro`, `zenodo` |
-| All providers | `uv sync --active --extra all` | every provider extra |
-| Browser automation | `uv sync --active --extra annotation-automation` | Playwright (then `uv run playwright install --with-deps chromium`) |
-| Everything | `uv sync --active --dev --all-extras` | all of the above + test and lint tools |
+| Extra | Python packages | Used by |
+|-------|-----------------|---------|
+| `gitea` | `py-gitea` | `npdb download`, `convert bagel gitea` |
+| `git` | none (system `git`) | `convert bagel git` |
+| `kaggle` | `kagglehub` | `convert bagel kaggle` |
+| `mendeley` | none (core `httpx`) | `convert bagel mendeley` |
+| `figshare` | none (core `httpx`) | `convert bagel figshare` |
+| `midrc` | `gen3` | `convert bagel midrc` |
+| `openneuro` | `openneuro-py` | `convert bagel openneuro` |
+| `zenodo` | `zenodo_get` | `convert bagel zenodo` |
+| `download` | = `gitea` | `npdb download` only |
+| `all` | every provider above | **recommended install** |
+| `annotation-automation` | `playwright` | `--mode assist\|auto\|full-auto` (then `playwright install --with-deps chromium`) |
+| `full` | `all` + `annotation-automation` | curators |
 
-Mendeley and Figshare only use core dependencies.
+```bash
+uv sync --active --extra midrc              # one provider
+uv sync --active --extra all                # every provider
+uv sync --active --dev --all-extras         # development: everything + test tools
+pip install 'npdb[midrc] @ git+https://github.com/neuropoly/neuropoly-db'   # pip, single provider
+```
+
+> [!NOTE]
+> A bare `npdb` cannot install every provider by default while `npdb[midrc]` installs only MIDRC: that needs [PEP 771 default extras](https://peps.python.org/pep-0771/), which pip and uv don't support yet. Until then, docs install `npdb[all]`. When support lands, add `default-optional-dependency-keys = ["all"]` to `[project]` in `pyproject.toml`.
 
 End users install with a single command, without cloning:
 
 ```bash
-uv tool install "npdb[download] @ git+https://github.com/neuropoly/neuropoly-db"
+uv tool install "npdb[all] @ git+https://github.com/neuropoly/neuropoly-db"
 ```
 
-To test that path from a checkout, install into a throwaway tool directory:
+To test that path, or a limited install, from a checkout:
 
 ```bash
 T=$(mktemp -d)
-UV_TOOL_DIR=$T/tools UV_TOOL_BIN_DIR=$T/bin uv tool install "npdb[download] @ $PWD"
-$T/bin/npdb --help
+UV_TOOL_DIR=$T/tools UV_TOOL_BIN_DIR=$T/bin uv tool install "npdb[midrc] @ $PWD"
+$T/bin/npdb convert bagel kaggle u/d ./out --cache-dir $T/c   # -> requires the 'kaggle' extra
 rm -rf "$T"
 ```
 

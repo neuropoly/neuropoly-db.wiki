@@ -6,21 +6,21 @@ Where datasets can come from, and how to use each source. Every provider downloa
 
 | Provider | Command | Identifier | Extra | Credentials | Cache |
 |----------|---------|------------|-------|-------------|-------|
-| [NeuroGitea](Development-Provider-NeuroGitea) | `convert bagel gitea`, `download` | dataset name | `gitea` (+ `git`) | `NP_GITEA_APP_*` (required) | no |
-| [Git](Development-Provider-Git) | `convert bagel git` | repository URL or path | `git` | `NP_GIT_USER`/`NP_GIT_TOKEN` (private HTTP repos) | optional |
+| [NeuroGitea](Development-Provider-NeuroGitea) | `convert bagel gitea`, `download` | dataset name | `gitea` | `NP_GITEA_APP_*` (required) | no |
+| [Git](Development-Provider-Git) | `convert bagel git` | repository URL or path | `git` (empty) | `NP_GIT_USER`/`NP_GIT_TOKEN` (private HTTP repos) | optional |
 | [Kaggle](Development-Provider-Kaggle) | `convert bagel kaggle` | `user/dataset_name` | `kaggle` | Kaggle API credentials (private data) | **required** |
-| [Mendeley Data](Development-Provider-Mendeley) | `convert bagel mendeley` | dataset ID or DOI | core | `NP_MENDELEY_ACCESS_TOKEN` (restricted data) | optional, verified |
+| [Mendeley Data](Development-Provider-Mendeley) | `convert bagel mendeley` | dataset ID or DOI | `mendeley` (empty) | `NP_MENDELEY_ACCESS_TOKEN` (restricted data) | optional, verified |
 | [MIDRC](Development-Provider-MIDRC) | `convert bagel midrc` | Discovery URL/ID, file GUID, manifest | `midrc` | `NP_MIDRC_CREDENTIALS` (required) | required for Discovery |
 | [OpenNeuro](Development-Provider-OpenNeuro) | `convert bagel openneuro` | `dsXXXXXX` | `openneuro` | OpenNeuro login (private data) | optional |
 | [Zenodo](Development-Provider-Zenodo) | `convert bagel zenodo` | record ID or DOI | `zenodo` | `NP_ZENODO_TOKEN` (restricted records) | accepted |
-| [Figshare](Development-Provider-Figshare) | `convert bagel figshare` | article ID, DOI, collection DOI | core | `NP_FIGSHARE_TOKEN` (private data) | no |
+| [Figshare](Development-Provider-Figshare) | `convert bagel figshare` | article ID, DOI, collection DOI | `figshare` (empty) | `NP_FIGSHARE_TOKEN` (private data) | no |
 
 Every provider page follows the same order: **Install** → **Access** → **Download** → **Details**. A section is left out when there is nothing to say (e.g. no Install for core-only providers).
 
 ## Common setup
 
 ```bash
-uv sync --active --extra <provider>        # or --extra all
+uv sync --active --extra <provider>        # or --extra all; missing extras are reported by name
 cp template.env .env                       # fill in the provider's variables
 set -a; source .env; set +a                # providers other than NeuroGitea read the environment only
 ```

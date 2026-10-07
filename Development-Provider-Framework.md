@@ -87,11 +87,11 @@ Variable template: [template.env](https://github.com/neuropoly/neuropoly-db/blob
 2. Create `src/npdb/managers/<provider>.py` with a `ProviderManager` subclass:
    - set `provider_name`, and `requires_cache = True` if downloads are always large,
    - implement `fetch(identifier, output_dir, **kwargs) -> Path` that downloads into `output_dir` and returns `self.prepare_fetched(output_dir)`,
-   - import the provider's client library inside `fetch` and raise an `ImportError` naming `uv sync --extra <provider>` when missing,
+   - get the provider's client library inside `fetch` with `require_module("<module>", extra="<provider>", feature="The <Name> provider")` from `npdb.extras` (never import it at module level), and system tools with `require_executable`,
    - override `describe`, `unpack` or `prepare` only if the defaults do not fit.
 3. Add a branch to `ProviderManagerFactory.create` reading `NP_<PROVIDER>_*` variables.
 4. Add a `@bagel.command("<provider>")` in `src/npdb/cli/cli.py` that calls `_provider_call`. Document access requirements in its docstring.
-5. Add an optional-dependency extra in `pyproject.toml` and include it in `all`; run `uv lock`.
+5. Add an optional-dependency extra named after the provider in `pyproject.toml` (an empty list if it needs no package) and include it in `all`; run `uv lock`.
 6. Add the variables to `template.env`.
-7. Add offline tests (mock the client library; see `test/test_figshare.py`, `test/test_provider_archives.py`, `test/test_provider_dataset.py`).
+7. Add offline tests (mock the client library; see `test/test_figshare.py`, `test/test_provider_archives.py`, `test/test_provider_dataset.py`), and the missing-extra case to `test/test_extras.py`.
 8. Add a page `Development-Provider-<Name>` and list it in [Providers](Development-Providers), [Development](Development) and `_Sidebar`.

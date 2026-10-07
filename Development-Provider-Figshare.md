@@ -2,7 +2,7 @@
 
 [← Providers](Development-Providers)
 
-Articles and collections from [Figshare](https://figshare.com). Core dependencies only, nothing to install.
+Articles and collections from [Figshare](https://figshare.com). Core dependencies only, nothing to install (`npdb[figshare]` is accepted and adds nothing).
 
 ## Access
 

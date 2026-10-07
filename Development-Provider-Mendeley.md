@@ -2,7 +2,7 @@
 
 [← Providers](Development-Providers)
 
-Datasets from [Mendeley Data](https://data.mendeley.com). Core dependencies only, nothing to install.
+Datasets from [Mendeley Data](https://data.mendeley.com). Core dependencies only, nothing to install (`npdb[mendeley]` is accepted and adds nothing).
 
 ## Access
 

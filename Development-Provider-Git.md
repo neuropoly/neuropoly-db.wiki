@@ -7,10 +7,10 @@ Any git repository reachable over HTTP(S), or a local path, containing a BIDS da
 ## Install
 
 ```bash
-uv sync --active --extra git
+uv sync --active --extra git     # no Python package; exists so npdb[git] is a valid install
 ```
 
-System tool: `git` on `PATH`.
+System tool: `git` on `PATH` (checked before every git command).
 
 ## Access
 

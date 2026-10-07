@@ -60,7 +60,7 @@ npdb convert bagel local <input_dir> <online_url> <output_dir> [--access-type <v
 
 ### Prerequisites
 
-1. The `gitea` extra (included in `--all-extras` and in `download`).
+1. The `gitea` extra (included in `all` and `download`).
 2. A NeuroGitea account with an SSH key and token: follow the user guide [docs/get-access.md](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md).
 3. In `.env`:
 

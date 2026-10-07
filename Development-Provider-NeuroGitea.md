@@ -7,7 +7,7 @@ NeuroPoly's data server (a Forgejo instance) at <https://data.neuro.polymtl.ca>.
 ## Install
 
 ```bash
-uv sync --active --extra download      # gitea + git extras
+uv sync --active --extra gitea         # py-gitea; `download` is an alias
 ```
 
 System tools: `git` and `git-annex` on `PATH`.
