@@ -13,3 +13,5 @@ Research projects most often never use the raw DICOM files directly. Instead, th
 ## `projects`
 
 The `projects` directory contains organized research projects. Each project typically has its own subdirectory, which may include processed data, analysis scripts, results and documentation. Unlike the raw mri data, the structure within each project is often standardized according to the needs of the research team, making it easier to navigate and manage the data relevant to a specific study.
+
+Next: [Part 2 - Access organized data on NeuroGitea](Tutorial-2-NeuroGitea)

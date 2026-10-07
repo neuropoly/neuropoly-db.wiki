@@ -1,0 +1,28 @@
+# Development: providers
+
+[← Development](Development) · Infrastructure: [Provider framework](Development-Provider-Framework)
+
+Where datasets can come from, and how to use each source. Every provider downloads into `<output>/<provider>_<dataset_id>`, then runs the shared [conversion pipeline](Development-Ingestion). How providers work internally (unpacking, preparation, cache rule, adding a provider) is in [Provider framework](Development-Provider-Framework).
+
+| Provider | Command | Identifier | Extra | Credentials | Cache |
+|----------|---------|------------|-------|-------------|-------|
+| [NeuroGitea](Development-Provider-NeuroGitea) | `convert bagel gitea`, `download` | dataset name | `gitea` (+ `git`) | `NP_GITEA_APP_*` (required) | no |
+| [Git](Development-Provider-Git) | `convert bagel git` | repository URL or path | `git` | `NP_GIT_USER`/`NP_GIT_TOKEN` (private HTTP repos) | optional |
+| [Kaggle](Development-Provider-Kaggle) | `convert bagel kaggle` | `user/dataset_name` | `kaggle` | Kaggle API credentials (private data) | **required** |
+| [Mendeley Data](Development-Provider-Mendeley) | `convert bagel mendeley` | dataset ID or DOI | core | `NP_MENDELEY_ACCESS_TOKEN` (restricted data) | optional, verified |
+| [MIDRC](Development-Provider-MIDRC) | `convert bagel midrc` | Discovery URL/ID, file GUID, manifest | `midrc` | `NP_MIDRC_CREDENTIALS` (required) | required for Discovery |
+| [OpenNeuro](Development-Provider-OpenNeuro) | `convert bagel openneuro` | `dsXXXXXX` | `openneuro` | OpenNeuro login (private data) | optional |
+| [Zenodo](Development-Provider-Zenodo) | `convert bagel zenodo` | record ID or DOI | `zenodo` | `NP_ZENODO_TOKEN` (restricted records) | accepted |
+| [Figshare](Development-Provider-Figshare) | `convert bagel figshare` | article ID, DOI, collection DOI | core | `NP_FIGSHARE_TOKEN` (private data) | no |
+
+Every provider page follows the same order: **Install** → **Access** → **Download** → **Details**. A section is left out when there is nothing to say (e.g. no Install for core-only providers).
+
+## Common setup
+
+```bash
+uv sync --active --extra <provider>        # or --extra all
+cp template.env .env                       # fill in the provider's variables
+set -a; source .env; set +a                # providers other than NeuroGitea read the environment only
+```
+
+All provider commands share the conversion options (`--mode`, `--bids-version`, `--suffix-alias`, `--bids-severity-threshold`, ...): see [CLI reference](Development-CLI-Reference#npdb-convert-bagel-shared-options).
