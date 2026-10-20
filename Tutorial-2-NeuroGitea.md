@@ -2,6 +2,24 @@
 
 [Forgejo](https://forgejo.org/) is a platform for hosting and managing Git repositories, similar to GitHub and GitLab. It allows users to collaborate on projects, track changes, and manage code efficiently. It is particularly useful for research projects that involve code development, version control, and collaborative work, ensuring that all team members have access to the latest updates and can contribute effectively. The NeuroPoly lab hosts its own Forgejo instance, [NeuroGitea](https://data.neuro.polymtl.ca), which contains many datasets organized following the [BIDS standard](https://bids.neuroimaging.io/).
 
+```mermaid
+sequenceDiagram
+   actor User
+   participant Browser as NeuroGitea website
+   participant Git as git client
+   participant Server as NeuroGitea repository
+   participant Annex as git-annex
+   User->>Browser: Sign in on VPN and browse datasets
+   Browser-->>User: Repository URL and BIDS tree
+   User->>Git: Clone repository
+   Git->>Server: Fetch metadata and annex pointers
+   Server-->>Git: Repository files
+   User->>Annex: git annex init; git annex get
+   Annex->>Server: Request selected content
+   Server-->>Annex: Imaging data
+   Annex-->>User: Local BIDS dataset
+```
+
 ## Prerequisites
 
 NeuroGitea hosts both the imaging data and its associated metadata. While the `git` protocol can handle the lightweight metadata files efficiently, it is not suitable for large imaging data. Instead, it uses `git-annex` to index those.

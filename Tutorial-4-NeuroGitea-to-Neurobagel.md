@@ -4,6 +4,29 @@ This part is for **curators**: people who add or update datasets so others can f
 
 Details for every step are in the [Development](Development) pages linked below.
 
+```mermaid
+sequenceDiagram
+  actor Curator
+  participant Forge as NeuroGitea
+  participant CLI as npdb
+  participant Browser as Annotation tool
+  participant Node as Local Neurobagel node
+  participant Seeds as Seed datasets repository
+  Curator->>Forge: Inspect dataset and participant table
+  Curator->>CLI: repair bids --dry-run
+  CLI-->>Curator: Proposed structural repairs
+  Curator->>CLI: standardize bids
+  CLI-->>Curator: Standardized participants files
+  Curator->>Forge: Commit curated BIDS metadata
+  Curator->>CLI: convert bagel gitea --mode assist
+  CLI->>Forge: Clone dataset metadata
+  CLI->>Browser: Annotate and ask for confirmation
+  Browser-->>Curator: Confirm/review annotations
+  CLI-->>Curator: JSON-LD output
+  Curator->>Node: Load JSON-LD and verify query results
+  Curator->>Seeds: Submit JSON-LD pull request
+```
+
 ## Before you start
 
 - [Development environment](Development-Environment-Setup), including the Rust BIDS validator and browser automation (`uv sync --active --dev --all-extras`, `uv run playwright install --with-deps chromium`).

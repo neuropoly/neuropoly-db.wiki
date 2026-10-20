@@ -14,11 +14,27 @@ Infrastructure shared by every `npdb convert bagel <provider>` command: how a pr
 
 ## Flow
 
-```text
-CLI command -> _provider_call -> ProviderManagerFactory.create(provider)
-  -> manager.fetch(identifier, <output>/<provider>_<dataset_id>)
-       -> download -> manager.unpack -> manager.prepare  (= prepare_fetched)
-  -> local2bagel(prepared dataset)  (validation + repair, annotation, JSON-LD)
+```mermaid
+sequenceDiagram
+    actor User
+    participant CLI as npdb convert bagel
+    participant Factory as ProviderManagerFactory
+    participant Provider as Provider manager
+    participant Prep as Shared preparation
+    participant Pipeline as Local conversion pipeline
+    participant Output as Output directory
+    User->>CLI: provider + identifier + options
+    CLI->>Factory: create(provider, credentials, cache)
+    Factory-->>CLI: manager
+    CLI->>Provider: fetch(identifier, staging path)
+    Provider->>Provider: Download provider files
+    Provider->>Prep: prepare_fetched(staging root)
+    Prep->>Prep: unpack archives, normalize BIDS layout
+    Prep-->>Provider: prepared BIDS root
+    Provider-->>CLI: prepared dataset path
+    CLI->>Pipeline: local2bagel(dataset, options)
+    Pipeline->>Output: validation report, ledger, JSON-LD
+    Output-->>User: generated dataset files
 ```
 
 - The fetch directory is `<output>/<provider>_<dataset_id>`; `dataset_id` is derived from the identifier (`/` and `.` replaced by `_`; git and MIDRC compute their own).
@@ -83,15 +99,175 @@ Variable template: [template.env](https://github.com/neuropoly/neuropoly-db/blob
 
 ## Adding a provider
 
-1. Add a member to `ProviderName` in `src/npdb/managers/model.py`.
-2. Create `src/npdb/managers/<provider>.py` with a `ProviderManager` subclass:
-   - set `provider_name`, and `requires_cache = True` if downloads are always large,
-   - implement `fetch(identifier, output_dir, **kwargs) -> Path` that downloads into `output_dir` and returns `self.prepare_fetched(output_dir)`,
-   - get the provider's client library inside `fetch` with `require_module("<module>", extra="<provider>", feature="The <Name> provider")` from `npdb.extras` (never import it at module level), and system tools with `require_executable`,
-   - override `describe`, `unpack` or `prepare` only if the defaults do not fit.
-3. Add a branch to `ProviderManagerFactory.create` reading `NP_<PROVIDER>_*` variables.
-4. Add a `@bagel.command("<provider>")` in `src/npdb/cli/cli.py` that calls `_provider_call`. Document access requirements in its docstring.
-5. Add an optional-dependency extra named after the provider in `pyproject.toml` (an empty list if it needs no package) and include it in `all`; run `uv lock`.
-6. Add the variables to `template.env`.
-7. Add offline tests (mock the client library; see `test/test_figshare.py`, `test/test_provider_archives.py`, `test/test_provider_dataset.py`), and the missing-extra case to `test/test_extras.py`.
-8. Add a page `Development-Provider-<Name>` and list it in [Providers](Development-Providers), [Development](Development) and `_Sidebar`.
+Add one provider end to end: its command appears in help without the optional library installed, fetches into the standard staging directory, returns a prepared BIDS root, and writes Neurobagel JSON-LD. Keep tests offline by mocking only the provider's network/client boundary.
+
+### 1. Define the provider contract
+
+Before coding, write down the backend contract. This determines which shared APIs fit and where provider-specific work is needed.
+
+| Question | Decide |
+|----------|--------|
+| Identifier | What exact ID, URL, DOI, or manifest does identifies the dataset? |
+| Access | Which data is public/private? What credential is needed, and how is it supplied? |
+| Payload | Does the source return files, archives, a manifest, or multiple parts? |
+| BIDS readiness | Is the payload already BIDS? If not, what transformation produces a valid BIDS root? |
+| Storage | Can a download require a persistent cache? |
+| Provenance | What stable URL and access type should appear in the Neurobagel output? |
+
+Shared preparation handles common archives and layouts; it cannot infer subject metadata or convert arbitrary data into BIDS. If the source is not BIDS, implement and test a provider-specific transformation or clearly reject that layout.
+
+Use existing providers as references for techniques, not templates to duplicate wholesale:
+
+| Technique | Reference |
+|---------------|---------------------|
+| Lazy optional-client import, one download call | [OpenNeuro manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/openneuro.py) |
+| HTTP API, redirects, collection files | [Figshare manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/figshare.py) |
+| Integrity checks, cache, authentication fallback | [Mendeley manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/mendeley.py) |
+| Authenticated manifests and specialized BIDS assembly | [MIDRC manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/midrc.py) |
+| Git repository | [Git manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/git.py) |
+
+### 2. Register the provider name
+
+[`ProviderName`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/model.py#L30) is the canonical internal key used by the factory and CLI. Add the backend's lowercase key there:
+
+```python
+class ProviderName(str, Enum):
+    # existing names ...
+    EXAMPLE = "example"
+```
+
+Use that key for the CLI subcommand, manager `provider_name`, and dependency extra. The wiki page may use a readable display name, but follow the `Development-Provider-<Name>` filename convention.
+
+### 3. Implement the manager
+
+Create `src/npdb/managers/example.py` as a subclass of [`ProviderManager`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/model.py#L78). Its contract is: accept an identifier and staging path, fetch source files there, and return the prepared BIDS root. The base `prepare_fetched()` runs unpacking and common layout preparation exactly once.
+
+```python
+from pathlib import Path
+from typing import Any, ClassVar
+
+from npdb.extras import require_module
+from npdb.managers.model import ProviderManager, ProviderName
+
+
+class ExampleProviderManager(ProviderManager):
+    provider_name: ClassVar[ProviderName] = ProviderName.EXAMPLE
+
+    def __init__(self, token: str | None = None, cache_dir: str | Path | None = None):
+        super().__init__(cache_dir=cache_dir)
+        self.token = token
+
+    def fetch(self, identifier: str, output_dir: str | Path, **_: Any) -> Path:
+        client = require_module(
+            "example_client", extra="example", feature="The Example provider"
+        )
+        output = Path(output_dir)
+        output.mkdir(parents=True, exist_ok=True)
+        client.download(
+            identifier=identifier,
+            output_dir=str(output),
+            token=self.token,
+        )
+        return self.prepare_fetched(output)
+```
+
+- The module, token, and method names above are placeholders; match the real client.
+- Keep optional imports inside `fetch()` using `require_module()` so `npdb --help` and other backends work in limited installs.
+- Use [`require_executable()`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/extras.py) for required system programs.
+- If every fetch requires a cache, set `requires_cache = True`; if only some requests do, call `self.ensure_cache_dir(required=True)` for those inputs.
+- Use the base `unpack()` and `prepare()` unless the provider needs a documented exception.
+- For collections or APIs returning several archives, download all components into one root, then call `prepare_fetched()` once after the loop. **Do not prepare each component separately**.
+
+### 4. Add dependencies and configuration
+
+Add an optional extra in [`pyproject.toml`](https://github.com/neuropoly/neuropoly-db/blob/main/pyproject.toml):
+
+```toml
+[project.optional-dependencies]
+example = ["example-client>=1.0"]
+
+all = [
+  "npdb[git,gitea,kaggle,mendeley,figshare,midrc,openneuro,zenodo,example]",
+]
+```
+
+If the backend uses only core dependencies or system programs, use `example = []` so `npdb[example]` is valid. Update the existing `all` list, then regenerate the lockfile:
+
+```bash
+uv lock
+uv sync --active --extra example
+```
+
+If the manager uses credentials, add their **names and comments, not secrets**, to [`template.env`](https://github.com/neuropoly/neuropoly-db/blob/main/template.env). [`ProviderManagerFactory.create`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/factories.py#L79) reads environment variables and CLI values, then constructs the manager. Add a branch like this, adapting constructor fields to the manager:
+
+```python
+if provider_name == ProviderName.EXAMPLE:
+    return ExampleProviderManager(
+        token=token or os.environ.get("NP_EXAMPLE_TOKEN"),
+        cache_dir=cache_dir,
+    )
+```
+
+The `token` value above is already a factory argument used by Zenodo and Figshare. If the new provider needs a distinct CLI option, add it to `create()` and `_provider_call()`. **Keep secrets out of command echo, logs, exception text, and test output**.
+
+### 5. Add the CLI command
+
+In [`src/npdb/cli/cli.py`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/cli/cli.py), add a `@bagel.command("example")` beside the provider commands. The [OpenNeuro command](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/cli/cli.py#L1258) shows the exact relationship: Typer arguments/options become values passed to `_provider_call()`, which performs shared validation, repair, annotation, ledger, and JSON-LD export.
+
+After declaring the command's Typer arguments and options (see the complete [OpenNeuro command](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/cli/cli.py#L1258)), pass their values into `_provider_call()`:
+
+```python
+_provider_call(
+    "example",
+    dataset,
+    output=output,
+    online_url=f"https://example.org/datasets/{dataset}",
+    access_type="public",
+    mode=mode,
+    phenotype_dict=phenotype_dict,
+    headless=headless,
+    timeout=timeout,
+    artifacts_dir=artifacts_dir,
+    ai_provider=ai_provider,
+    ai_model=ai_model,
+    header_map=header_map,
+    extend_modalities=extend_modalities,
+    bids_version=bids_version,
+    suffix_alias=suffix_alias,
+    bids_severity_threshold=bids_severity_threshold,
+    cache_dir=cache_dir,
+    token=token,
+)
+```
+
+In this example, those names are the values declared by Typer in the command signature. Use the provider's canonical URL and access type, not the placeholder values above. If the factory needs a new provider-specific value, pass it through `_provider_call()` to `ProviderManagerFactory.create()` as well.
+
+### 6. Test the complete path offline
+
+Use `monkeypatch` or `unittest.mock.patch` at the network/client boundary. Never call the live provider, and never require credentials in CI. A provider is not finished when a mocked manager unit test passes: the shared acceptance test must take a tiny downloaded BIDS fixture through preparation and the real JSON-LD conversion path.
+
+1. **Manager unit tests:** mock the client; assert identifier, credentials, and output path; test success and anticipated failures. For multi-file providers, assert all files share one staging root and `prepare_fetched()` runs once after all downloads.
+2. **Preparation tests:** use tiny synthetic archives/layouts. Cover wrapped roots, missing `participants.tsv`, path collisions, unsafe archive members, and any provider-specific transformation. The shared archive rules are tested in [`test/test_provider_archives.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_archives.py).
+3. **CLI conversion test:** invoke `npdb convert bagel example ...`; mock the remote fetch and browser annotation, but assert the prepared BIDS root reaches the conversion pipeline and a JSON-LD file is written. See the synthetic end-to-end test in [`test/test_midrc.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_midrc.py#L518).
+4. **Limited-install test:** add the module/extra/manager case to [`test/test_extras.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_extras.py#L44). Confirm the package is imported lazily, missing-extra guidance names `npdb[example]`, and `npdb --help` still works.
+5. **Provider adequacy test:** add a row to the `PROVIDERS` table in [`test/test_provider_adequacy.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_adequacy.py#L51). Its parametrized checks cover ingestability, missing configuration, HTTP/network failures, and non-BIDS payloads. Only the fetch boundary is mocked; shared unpacking, preparation, validation, and JSON-LD conversion run for real.
+
+Useful existing patterns: [shared preparation](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_dataset.py), [Figshare client mocking](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_figshare.py), [Mendeley integrity/cache cases](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_mendeley.py), and [MIDRC download + conversion](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_midrc.py).
+
+Put provider-specific unit cases in a new `test/test_example.py`. After adding the provider to the shared tests, run the focused checks first, then the offline full suite:
+
+```bash
+.venv/bin/python -m pytest -q test/test_example.py test/test_provider_adequacy.py test/test_extras.py
+.venv/bin/python -m pytest -q
+```
+
+### 7. Make it discoverable
+
+Add `Development-Provider-Example.md` using the same **Install → Access → Download → Details** structure as the other provider pages. Then add the new backend to each index:
+
+- [`Development-Providers.md`](Development-Providers): comparison-table row with identifier, extra, credentials, and cache requirements.
+- [`Development.md`](Development): provider link in its provider list.
+- [`_Sidebar.md`](_Sidebar): link in the provider section.
+- [`Development-CLI-Reference.md`](Development-CLI-Reference): command, argument names, and provider-specific options.
+
+Keep `README.md` and user `docs/` focused on common user workflows. A conversion backend alone does not add support to `npdb download`; that command has its own TSV-driven backend selection and requires a separate implementation and test change.

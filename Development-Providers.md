@@ -4,6 +4,28 @@
 
 Where datasets can come from, and how to use each source. Every provider downloads into `<output>/<provider>_<dataset_id>`, then runs the shared [conversion pipeline](Development-Ingestion). How providers work internally (unpacking, preparation, cache rule, adding a provider) is in [Provider framework](Development-Provider-Framework).
 
+```mermaid
+flowchart TD
+	INPUT[Dataset identifier] --> SOURCE{Where is it hosted?}
+	SOURCE -->|NeuroPoly forge| GITEA[NeuroGitea]
+	SOURCE -->|Git URL / path| GIT[Git]
+	SOURCE -->|Dataset handle| KAGGLE[Kaggle]
+	SOURCE -->|Dataset ID / DOI| MENDELEY[Mendeley Data]
+	SOURCE -->|Discovery ID / GUID / manifest| MIDRC[MIDRC]
+	SOURCE -->|dsXXXXXX| OPENNEURO[OpenNeuro]
+	SOURCE -->|Record / DOI| ZENODO[Zenodo]
+	SOURCE -->|Article / collection DOI| FIGSHARE[Figshare]
+	GITEA --> SHARED[Shared BIDS preparation and conversion]
+	GIT --> SHARED
+	KAGGLE --> SHARED
+	MENDELEY --> SHARED
+	MIDRC --> SHARED
+	OPENNEURO --> SHARED
+	ZENODO --> SHARED
+	FIGSHARE --> SHARED
+	SHARED --> JSONLD[Neurobagel JSON-LD]
+```
+
 | Provider | Command | Identifier | Extra | Credentials | Cache |
 |----------|---------|------------|-------|-------------|-------|
 | [NeuroGitea](Development-Provider-NeuroGitea) | `convert bagel gitea`, `download` | dataset name | `gitea` | `NP_GITEA_APP_*` (required) | no |

@@ -4,6 +4,22 @@
 
 Records from [Zenodo](https://zenodo.org), downloaded with `zenodo_get`.
 
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as npdb convert bagel zenodo
+  participant Zenodo
+  participant Fetch as Output staging folder
+  participant Prep as Shared preparation
+  participant Pipeline as Conversion pipeline
+  User->>CLI: record ID / DOI + optional token
+  CLI->>Zenodo: Resolve record and request files
+  Zenodo-->>Fetch: Record files and archives
+  CLI->>Prep: Extract archives and prepare BIDS root
+  CLI->>Pipeline: Validate, annotate, export
+  Pipeline-->>User: JSON-LD output
+```
+
 ## Install
 
 ```bash

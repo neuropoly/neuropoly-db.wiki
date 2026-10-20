@@ -4,6 +4,24 @@ This part is for **curators**. Many useful datasets live outside NeuroPoly: Open
 
 Complete [Part 4](Tutorial-4-NeuroGitea-to-Neurobagel) first; the same pipeline runs here, only the source changes.
 
+```mermaid
+flowchart TD
+    SOURCE[External dataset] --> INSTALL[Install provider extra]
+    INSTALL --> ACCESS[Set provider credentials / cache]
+    ACCESS --> FETCH[npdb convert bagel provider]
+    FETCH --> PREP[Unpack and prepare BIDS layout]
+    PREP --> REPAIR[Validate and repair]
+    REPAIR --> ANNOTATE{Choose annotation mode}
+    ANNOTATE -->|assist| CONFIRM[Confirm each browser action]
+    ANNOTATE -->|auto| REVIEW[Review proposed edits]
+    ANNOTATE -->|full-auto| PROV[Review provenance after run]
+    CONFIRM --> EXPORT[Neurobagel JSON-LD]
+    REVIEW --> EXPORT
+    PROV --> EXPORT
+    EXPORT --> TEST[Test on local node]
+    TEST --> SUBMIT[Submit to seed datasets]
+```
+
 ## 1. Fetch and convert a public OpenNeuro dataset
 
 ```bash

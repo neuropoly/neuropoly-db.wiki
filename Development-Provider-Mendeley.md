@@ -4,6 +4,37 @@
 
 Datasets from [Mendeley Data](https://data.mendeley.com). Core dependencies only, nothing to install (`npdb[mendeley]` is accepted and adds nothing).
 
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as npdb convert bagel mendeley
+  participant Public as Public Mendeley API
+  participant Private as Authenticated API
+  participant Cache as Optional verified cache
+  participant Stage as Output staging
+  participant Pipeline as Conversion pipeline
+  User->>CLI: Dataset ID / DOI + optional token
+  CLI->>Public: Fetch metadata
+  alt Public endpoint denies access and token supplied
+    CLI->>Private: Retry with bearer token
+    Private-->>CLI: Metadata and file URLs
+  else Public dataset
+    Public-->>CLI: Metadata and file URLs
+  end
+  loop Each file
+    CLI->>Cache: Verify matching size and SHA-256
+    alt Verified hit
+      Cache-->>Stage: Atomic staged copy
+    else Miss or invalid entry
+      CLI->>Public: Stream file / follow redirect
+      Public-->>Cache: Verify and publish download
+      Cache-->>Stage: Stage verified copy
+    end
+  end
+  CLI->>Pipeline: Extract, select BIDS root, convert
+  Pipeline-->>User: JSON-LD output
+```
+
 ## Access
 
 - Public datasets: nothing to do (no authentication is sent, even if a token is set).

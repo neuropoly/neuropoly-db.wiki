@@ -4,6 +4,22 @@
 
 How to turn a BIDS dataset into Neurobagel JSON-LD files with `npdb convert bagel`, then serve them on a Neurobagel node. For datasets hosted outside NeuroPoly (OpenNeuro, Zenodo, ...), see [Providers](Development-Providers); they use the same pipeline.
 
+```mermaid
+flowchart TD
+  SOURCE{Dataset location} -->|already local| LOCAL[npdb convert bagel local]
+  SOURCE -->|NeuroGitea| GITEA[npdb convert bagel gitea]
+  SOURCE -->|other provider| PROVIDER[npdb convert bagel provider]
+  LOCAL --> CHECK[BIDS validate and repair]
+  GITEA --> FETCH[Fetch, unpack, prepare]
+  PROVIDER --> FETCH
+  FETCH --> CHECK
+  CHECK --> STANDARDIZE[Standardize participant metadata]
+  STANDARDIZE --> MODE{Annotation mode}
+  MODE -->|manual / assist / auto / full-auto| ANNOTATE[Neurobagel annotation]
+  ANNOTATE --> EXPORT[JSON-LD output]
+  EXPORT --> NODE[Test node, then submit]
+```
+
 - [Choose the entry point](#choose-the-entry-point)
 - [What the pipeline does](#what-the-pipeline-does)
 - [Local BIDS datasets](#local-bids-datasets)

@@ -8,6 +8,22 @@
 - adds missing standard columns (e.g. `age`, `sex`) with empty values,
 - creates or updates `participants.json` with descriptions of the standardized columns.
 
+```mermaid
+flowchart TD
+  INPUT[participants.tsv] --> MAP[Header aliases / header map]
+  DICT[Phenotype dictionary + ontology context] --> MATCH[Match input columns and values]
+  MAP --> MATCH
+  MATCH --> MODE{Mode}
+  MODE -->|manual| STATIC[Deterministic mappings only]
+  MODE -->|auto| FUZZY[Fuzzy matches above threshold]
+  MODE -->|full-auto| LENIENT[More permissive automated matches]
+  STATIC --> OUTPUT[participants.tsv + participants.json]
+  FUZZY --> REVIEW[Review edits + provenance]
+  LENIENT --> REVIEW
+  REVIEW --> OUTPUT
+  DRYRUN[--dry-run] -. preview only .-> OUTPUT
+```
+
 It **edits the dataset in place**. Use `--dry-run` to preview.
 
 - [Usage](#usage)

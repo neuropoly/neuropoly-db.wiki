@@ -4,6 +4,25 @@
 
 Articles and collections from [Figshare](https://figshare.com). Core dependencies only, nothing to install (`npdb[figshare]` is accepted and adds nothing).
 
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as npdb convert bagel figshare
+  participant API as Figshare API
+  participant Stage as Shared staging root
+  participant Prep as Shared preparation
+  participant Pipeline as Conversion pipeline
+  User->>CLI: Article ID or DOI
+  CLI->>API: Resolve DOI / enumerate collection articles
+  loop Each article
+    CLI->>API: Read metadata and file URLs
+    API-->>Stage: Download files (follow redirects)
+  end
+  CLI->>Prep: Prepare combined root once
+  CLI->>Pipeline: Validate, annotate, export
+  Pipeline-->>User: JSON-LD output
+```
+
 ## Access
 
 - Public records: nothing to do.

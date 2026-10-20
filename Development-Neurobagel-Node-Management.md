@@ -4,6 +4,29 @@
 
 Day-to-day operations on a development Neurobagel node deployed with [Neurobagel deployment](Development-Neurobagel-Deployment). All commands run from the repository root.
 
+```mermaid
+sequenceDiagram
+  actor Curator
+  participant Files as JSON-LD / modality config
+  participant Compose as Docker Compose
+  participant Init as init_data
+  participant Graph as GraphDB
+  participant API as Neurobagel API
+  participant Query as Query UI
+  Curator->>Files: Add dataset or vocabulary term
+  alt Dataset changed
+    Curator->>Compose: Restart init_data
+    Compose->>Init: Load JSON-LD files
+    Init->>Graph: Refresh graph data
+    Curator->>Compose: Restart graph, API, query federation, proxy
+  else Vocabulary changed
+    Curator->>Compose: Restart API
+    API->>Files: Read custom modality vocabulary
+    API-->>Query: Serve merged modality labels
+  end
+  Curator->>Query: Submit query and verify update
+```
+
 - [Update the datasets](#update-the-datasets)
 - [Hot-reloading](#hot-reloading)
 - [NeuroPoly vocabulary extensions](#neuropoly-vocabulary-extensions)

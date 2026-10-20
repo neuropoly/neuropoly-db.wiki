@@ -4,6 +4,19 @@
 
 This page sets up a full development environment: every optional dependency, browser automation, native validation and conversion tools, and the test suite.
 
+```mermaid
+flowchart TD
+   START[Clone repository] --> CHOICE{Choose setup}
+   CHOICE -- VS Code --> CONTAINER[Dev container]
+   CHOICE -- local --> VENV[Python + uv environment]
+   CONTAINER --> EXTRAS[Provider extras + dev tools]
+   VENV --> EXTRAS
+   EXTRAS --> BROWSER[Playwright + Chromium]
+   EXTRAS --> NATIVE[Native tools: git, validator, dcm2niix]
+   BROWSER --> TEST[Offline test suite]
+   NATIVE --> TEST
+```
+
 - [Option A: VS Code dev container (recommended)](#option-a-vs-code-dev-container-recommended)
 - [Option B: local installation](#option-b-local-installation)
 - [Dependency extras and groups](#dependency-extras-and-groups)

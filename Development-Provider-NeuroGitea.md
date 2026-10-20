@@ -4,6 +4,30 @@
 
 NeuroPoly's data server (a Forgejo instance) at <https://data.neuro.polymtl.ca>. Source for `npdb convert bagel gitea` and the git/git-annex backend of `npdb download`.
 
+```mermaid
+sequenceDiagram
+   actor User
+   participant CLI as npdb command
+   participant Env as .env / shell
+   participant Forge as NeuroGitea
+   participant Git as git / git-annex
+   participant Pipeline as Conversion or download
+   User->>CLI: dataset name or query-results TSV
+   CLI->>Env: Load URL, username, token
+   CLI->>Forge: Authenticate and resolve repository
+   alt convert bagel gitea
+      CLI->>Git: Shallow, metadata-only clone
+      Git-->>Pipeline: Dataset for shared conversion
+   else npdb download
+      CLI->>Git: Sparse checkout selected sessions
+      opt git-annex branch exists
+         CLI->>Git: Retrieve selected annexed files
+      end
+      Git-->>Pipeline: Downloaded files
+   end
+   Pipeline-->>User: JSON-LD or files + summary
+```
+
 ## Install
 
 ```bash

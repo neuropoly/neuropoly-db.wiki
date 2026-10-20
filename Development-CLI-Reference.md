@@ -4,6 +4,18 @@
 
 Every `npdb` command and option. Run `npdb <command> --help` (or `-h`) for the same information in the terminal.
 
+```mermaid
+flowchart TD
+    NPDB[npdb] --> DOWNLOAD[download TSV]
+    NPDB --> STANDARDIZE[standardize bids]
+    NPDB --> REPAIR[repair bids / recover]
+    NPDB --> CONVERT[convert bagel]
+    CONVERT --> LOCAL[local BIDS]
+    CONVERT --> PROVIDER[provider fetch]
+    LOCAL --> PIPELINE[shared validation, annotation, JSON-LD]
+    PROVIDER --> PIPELINE
+```
+
 ```text
 npdb
 ├── download                 Download imaging data from a Neurobagel query-results TSV

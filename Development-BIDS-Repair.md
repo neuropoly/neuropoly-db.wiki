@@ -4,6 +4,21 @@
 
 `npdb` uses a shared, provider-independent workflow to validate BIDS datasets and fix **structural** problems. It runs automatically inside every `npdb convert bagel` command and is available on its own as `npdb repair bids` and `npdb repair recover`.
 
+```mermaid
+flowchart TD
+	INPUT[BIDS dataset] --> VALIDATE[Validate and collect findings]
+	VALIDATE --> PLAN[Plan supported structural repairs]
+	PLAN --> APPLY{Conversion or --apply?}
+	APPLY -- no --> REPORT[Show read-only plan]
+	APPLY -- yes --> JOURNAL[Back up and journal changes]
+	JOURNAL --> REVALIDATE[Validate repaired dataset]
+	REVALIDATE --> MANIFEST[Write validation manifest]
+	MANIFEST --> GATE{Above severity threshold?}
+	GATE -- no --> DONE[Continue / report success]
+	GATE -- yes --> FAIL[Report validation failure]
+	JOURNAL -. interrupted apply .-> RECOVER[npdb repair recover]
+```
+
 - [What gets repaired](#what-gets-repaired)
 - [During conversion](#during-conversion)
 - [Standalone commands](#standalone-commands)
