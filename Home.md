@@ -1,5 +1,16 @@
 Welcome to the neuropoly-db wiki!
 
+```mermaid
+flowchart LR
+	ACCESS[Get access] --> QUERY[Search Neurobagel]
+	QUERY --> TSV[Export results TSV]
+	TSV --> DOWNLOAD[npdb download]
+	DOWNLOAD --> DATA[Data on your computer]
+	DATA --> CURATE{Curating a dataset?}
+	CURATE -- yes --> TUTORIAL[Tutorials 4-5]
+	CURATE -- development --> DEV[Development hub]
+```
+
 ## Using data: start here
 
 Want to find and download NeuroPoly data? Read the **[user guide](https://github.com/neuropoly/neuropoly-db#readme)**: get access, install `npdb`, query the [Neurobagel node](https://data.neuro.polymtl.ca/bagel) and download your cohort.

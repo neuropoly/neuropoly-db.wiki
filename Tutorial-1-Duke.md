@@ -2,6 +2,16 @@
 
 [Duke](https://intranet.neuro.polymtl.ca/data/duke.html) hosts raw data from acquisition devices and questionnaires, as well as projects. Very little standardization is imposed on the organization of this data. This part of the tutorial is exploratory. It will guide you through accessing the data available on Duke, as well as present you some strategies used to organize and manage data efficiently for a research project.
 
+```mermaid
+flowchart LR
+	MRI[Duke mri: raw DICOM + questionnaires] --> CONVERT[Convert and review]
+	CONVERT --> NIFTI[NIfTI images + metadata]
+	NIFTI --> BIDS[Organize as BIDS]
+	PROJECTS[Duke projects] --> CURATE[Project-specific organization]
+	BIDS --> CURATE
+	CURATE --> FORGE[Share curated dataset on NeuroGitea]
+```
+
 [[images/duke_data_tree.png|alt=Duke data tree]]
 
 ## `mri`

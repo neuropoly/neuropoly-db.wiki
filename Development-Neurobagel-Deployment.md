@@ -9,6 +9,22 @@ Neurobagel maintains a [recipe repository](https://github.com/neurobagel/recipes
 
 For a **production** deployment, follow the [Neurobagel production documentation](https://neurobagel.org/user_guide/production_deployment) instead.
 
+```mermaid
+flowchart LR
+   JSONLD[LOCAL_GRAPH_DATA/*.jsonld] --> INIT[init_data]
+   INIT --> GRAPH[GraphDB]
+   BROWSER[Browser] --> PROXY[Development proxy]
+   PROXY --> QUERY[Query UI]
+   QUERY --> API[Node API]
+   QUERY --> FAPI[Federation API]
+   API --> GRAPH
+   FAPI --> GRAPH
+   CONFIG[.env and Compose config] --> SERVICES[Docker Compose services]
+   SERVICES --> INIT
+   SERVICES --> GRAPH
+   SERVICES --> PROXY
+```
+
 - [Prerequisites](#prerequisites)
 - [Deploy a development node](#deploy-a-development-node)
 - [Ports](#ports)

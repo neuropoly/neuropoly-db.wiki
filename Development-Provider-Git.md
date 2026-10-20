@@ -4,6 +4,22 @@
 
 Any git repository reachable over HTTP(S), or a local path, containing a BIDS dataset.
 
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as npdb convert bagel git
+  participant Git as Git repository
+  participant Prep as Shared preparation
+  participant Bagel as Conversion pipeline
+  User->>CLI: repository URL or local path
+  CLI->>Git: Sparse clone /* (optional pinned ref)
+  Git-->>CLI: Working tree
+  CLI->>Prep: Unpack and normalize dataset layout
+  Prep-->>CLI: Prepared BIDS root
+  CLI->>Bagel: Validate, annotate, export
+  Bagel-->>User: JSON-LD output
+```
+
 ## Install
 
 ```bash

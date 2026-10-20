@@ -4,6 +4,24 @@
 
 Datasets from [OpenNeuro](https://openneuro.org), downloaded with `openneuro-py`.
 
+```mermaid
+sequenceDiagram
+	actor User
+	participant CLI as npdb convert bagel openneuro
+	participant Client as openneuro-py
+	participant OpenNeuro
+	participant Prep as Shared preparation
+	participant Pipeline as Conversion pipeline
+	User->>CLI: dataset ID + options
+	CLI->>Client: Download dataset into staging
+	Client->>OpenNeuro: Request dataset (authenticated if private)
+	OpenNeuro-->>Client: Dataset files
+	Client-->>CLI: Downloaded dataset
+	CLI->>Prep: Unpack and prepare BIDS root
+	CLI->>Pipeline: Validate, annotate, export
+	Pipeline-->>User: JSON-LD output
+```
+
 ## Install
 
 ```bash

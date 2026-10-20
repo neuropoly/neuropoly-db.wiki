@@ -4,6 +4,25 @@
 
 NeuroPoly's Neurobagel lives at **<https://data.neuro.polymtl.ca/bagel>** (VPN + [neuropoly GitHub organization](https://github.com/neuropoly) membership).
 
+```mermaid
+sequenceDiagram
+	actor User
+	participant Query as Neurobagel query tool
+	participant Node as NeuroPoly Neurobagel node
+	participant TSV as Results TSV
+	participant CLI as npdb download
+	participant Store as NeuroGitea / HTTP source
+	User->>Query: Set filters and submit query
+	Query->>Node: Find matching datasets and subjects
+	Node-->>Query: Dataset cards and match counts
+	User->>Query: Select datasets and export
+	Query-->>TSV: One row per matching subject/session
+	User->>CLI: npdb download results.tsv
+	CLI->>Store: Fetch selected data paths
+	Store-->>CLI: Imaging files
+	CLI-->>User: Local cohort folders
+```
+
 This part of the tutorial is maintained in the repository's user guide, so it stays in sync with `npdb`:
 
 1. [Get access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md): VPN, GitHub organization, NeuroGitea SSH key and token.

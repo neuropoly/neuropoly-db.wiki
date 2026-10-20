@@ -4,6 +4,23 @@
 
 Datasets published on [Kaggle](https://www.kaggle.com/datasets), downloaded with `kagglehub`.
 
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as npdb convert bagel kaggle
+  participant Auth as Kaggle credentials
+  participant API as Kaggle API
+  participant Cache as Required cache
+  participant Pipeline as Shared conversion
+  User->>CLI: user/dataset + cache path
+  CLI->>Auth: Read kagglehub credentials
+  CLI->>API: Download complete dataset
+  API-->>Cache: Dataset files
+  CLI->>Cache: Unpack and prepare BIDS root
+  CLI->>Pipeline: Validate, annotate, export
+  Pipeline-->>User: JSON-LD output
+```
+
 ## Install
 
 ```bash

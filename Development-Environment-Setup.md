@@ -4,6 +4,19 @@
 
 This page sets up a full development environment: every optional dependency, browser automation, native validation and conversion tools, and the test suite.
 
+```mermaid
+flowchart TD
+   START[Clone repository] --> CHOICE{Choose setup}
+   CHOICE -- VS Code --> CONTAINER[Dev container]
+   CHOICE -- local --> VENV[Python + uv environment]
+   CONTAINER --> EXTRAS[Provider extras + dev tools]
+   VENV --> EXTRAS
+   EXTRAS --> BROWSER[Playwright + Chromium]
+   EXTRAS --> NATIVE[Native tools: git, validator, dcm2niix]
+   BROWSER --> TEST[Offline test suite]
+   NATIVE --> TEST
+```
+
 - [Option A: VS Code dev container (recommended)](#option-a-vs-code-dev-container-recommended)
 - [Option B: local installation](#option-b-local-installation)
 - [Dependency extras and groups](#dependency-extras-and-groups)
@@ -155,7 +168,7 @@ cp template.env .env
 | Variables | Used by |
 |-----------|---------|
 | `NP_GITEA_APP_URL`, `NP_GITEA_APP_USER`, `NP_GITEA_APP_TOKEN` | `npdb download`, `npdb convert bagel gitea` |
-| `NP_NPDB_CACHE_DIR` | Kaggle, Zenodo (archive-only), MIDRC Discovery, optional Mendeley cache |
+| `NP_NPDB_CACHE_DIR` | Kaggle, MIDRC Discovery, optional Mendeley and Zenodo cache location |
 | `NP_GIT_USER`, `NP_GIT_TOKEN` | `npdb convert bagel git` for private HTTP repositories |
 | `NP_KAGGLE_*`, `NP_OPENNEURO_TOKEN`, `NP_ZENODO_TOKEN`, `NP_MENDELEY_*`, `NP_MIDRC_*`, `NP_FIGSHARE_TOKEN` | the matching provider, see [Providers](Development-Providers) |
 | `NB_*`, `COMPOSE_*`, `LOCAL_GRAPH_DATA` | the development Neurobagel node, see [Neurobagel deployment](Development-Neurobagel-Deployment) |

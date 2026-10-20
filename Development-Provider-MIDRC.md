@@ -4,6 +4,37 @@
 
 Imaging datasets from [MIDRC](https://www.midrc.org), a Gen3 data commons. Portal labels and access policies below were verified on **2026-10-06** and can change.
 
+```mermaid
+sequenceDiagram
+  actor User
+  participant Portal as MIDRC portal
+  participant CLI as npdb convert bagel midrc
+  participant MDS as Discovery metadata API
+  participant Gen3 as Gen3 auth / index / file APIs
+  participant Cache as Required Discovery cache
+  participant Prep as MIDRC preparation
+  participant Pipeline as Shared conversion pipeline
+  User->>Portal: Select cohort / files
+  Portal-->>User: Discovery ID, file GUID, or manifest
+  User->>CLI: Input + credentials.json + cache
+  alt Discovery ID or URL
+    CLI->>MDS: Resolve data_download_links
+    MDS-->>CLI: File GUIDs
+  else GUID or manifest
+    CLI->>CLI: Parse and deduplicate GUIDs
+  end
+  CLI->>Gen3: Authenticate and request signed file URLs
+  Gen3-->>CLI: File metadata, sizes, checksums, URLs
+  loop Each file
+    CLI->>Gen3: Stream file from signed URL
+    Gen3-->>Cache: Verified archive / file
+  end
+  CLI->>Prep: Extract roles, map metadata, convert DICOM
+  Prep-->>CLI: Prepared BIDS dataset + reports
+  CLI->>Pipeline: Validate, annotate, export
+  Pipeline-->>User: JSON-LD output
+```
+
 ## Install
 
 ```bash

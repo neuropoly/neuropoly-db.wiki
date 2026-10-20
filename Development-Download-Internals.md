@@ -4,6 +4,32 @@
 
 How `npdb download` turns a Neurobagel query-results TSV into files on disk. User instructions: [docs/download-data.md](https://github.com/neuropoly/neuropoly-db/blob/main/docs/download-data.md).
 
+```mermaid
+sequenceDiagram
+	actor User
+	participant CLI as npdb download
+	participant TSV as Query-results TSV
+	participant HTTP as HTTP server
+	participant Git as NeuroGitea / Git
+	participant Annex as git-annex
+	participant Disk as Output folder
+	User->>CLI: query.tsv + options
+	CLI->>TSV: Read and group rows
+	loop Each dataset with AccessLink
+		CLI->>HTTP: Download each unique URL (parallel)
+		HTTP-->>Disk: File under dataset/subject
+	end
+	loop Each dataset without HTTP links
+		CLI->>Git: Sparse checkout selected paths
+		Git-->>Disk: Repository metadata and selected files
+		opt git-annex branch exists
+			CLI->>Annex: Retrieve annexed content
+			Annex-->>Disk: Imaging file contents
+		end
+	end
+	CLI-->>User: Summary and exit status
+```
+
 ![npdb download --help](images/dev/npdb_download.png)
 
 - [Inputs](#inputs)
