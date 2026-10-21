@@ -27,7 +27,7 @@ npdb
 └── convert
     └── bagel
         ├── local            Local BIDS dataset            -> Neurobagel JSON-LD
-        ├── gitea            NeuroGitea dataset            -> Neurobagel JSON-LD
+        ├── gitea            NeuroData dataset            -> Neurobagel JSON-LD
         ├── git              Any git repository            -> Neurobagel JSON-LD
         ├── kaggle           Kaggle dataset                -> Neurobagel JSON-LD
         ├── mendeley         Mendeley Data dataset         -> Neurobagel JSON-LD
@@ -56,7 +56,7 @@ npdb download [OPTIONS] QUERY_RESULTS
 | `--output-dir`, `-o` | current directory | Where to save files. |
 | `--derivatives / --no-derivatives` | derivatives | Download derivatives of the selected raw data (git mode). |
 | `--max-workers` | 4 | Parallel HTTP downloads. |
-| `--verify-ssl / --no-verify-ssl` | verify | SSL verification towards NeuroGitea (git mode). |
+| `--verify-ssl / --no-verify-ssl` | verify | SSL verification towards NeuroData (git mode). |
 | `--verbose`, `-v` | off | Print each git command. |
 
 ```bash

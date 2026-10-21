@@ -9,7 +9,7 @@ This section is for people who **develop `npdb`**, **run a Neurobagel node**, or
 ```mermaid
 flowchart LR
     subgraph Sources
-        NG[NeuroGitea<br/>data.neuro.polymtl.ca]
+        NG[NeuroData<br/>data.neuro.polymtl.ca]
         LOC[Local BIDS dataset]
         EXT[External providers<br/>OpenNeuro, Zenodo, Kaggle,<br/>Mendeley, Figshare, MIDRC, git]
     end
@@ -38,11 +38,11 @@ flowchart LR
 | Path                                               | Content                                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/npdb/cli/`                                  | Typer command line (`npdb`), display helpers.                                                        |
-| `src/npdb/managers/`                             | Provider managers (NeuroGitea, git, Kaggle, Mendeley, MIDRC, OpenNeuro, Zenodo, Figshare).             |
+| `src/npdb/managers/`                             | Provider managers (NeuroData, git, Kaggle, Mendeley, MIDRC, OpenNeuro, Zenodo, Figshare).             |
 | `src/npdb/factories.py`                          | Builds managers and AI clients from environment variables.                                             |
 | `src/npdb/bids_repair.py`                        | BIDS validation and repair workflow.                                                                   |
 | `src/npdb/annotation/`, `src/npdb/automation/` | Annotation modes and Playwright browser automation.                                                    |
-| `src/npdb/external/`                             | Wrappers around external tools (NeuroGitea client, Neurobagel`bagel`, Rust BIDS validator, DataLad). |
+| `src/npdb/external/`                             | Wrappers around external tools (NeuroData client, Neurobagel`bagel`, Rust BIDS validator, DataLad). |
 | `src/npdb/report/`                               | Run ledger, progress observers and provenance files.                                                   |
 | `src/npdb/resources/`                            | Default phenotype dictionary (`phenotype_mappings.json`).                                            |
 | `config/`                                        | NeuroPoly vocabularies (imaging modalities, categorical terms).                                        |
@@ -78,7 +78,7 @@ Curation pipeline:
 
 [Providers overview](Development-Providers): comparison table and common setup.
 
-- [NeuroGitea](Development-Provider-NeuroGitea)
+- [NeuroData](Development-Provider-NeuroData)
 - [Git](Development-Provider-Git)
 - [Kaggle](Development-Provider-Kaggle)
 - [Mendeley Data](Development-Provider-Mendeley)
@@ -89,11 +89,11 @@ Curation pipeline:
 
 ## Naming
 
-- **NeuroGitea** is NeuroPoly's data server at [https://data.neuro.polymtl.ca](https://data.neuro.polymtl.ca). Use this name whenever the text is about that instance.
-- **Forgejo** is the software NeuroGitea runs on. Use it only for statements that hold for any Forgejo (or Gitea) server.
+- **NeuroData** is NeuroPoly's data server at [https://data.neuro.polymtl.ca](https://data.neuro.polymtl.ca). Use this name whenever the text is about that instance.
+- **Forgejo** is the software NeuroData runs on. Use it only for statements that hold for any Forgejo (or Gitea) server.
 
 ## Rules for contributors and coding agents
 
 - Run tests offline with the project environment: `.venv/bin/python -m pytest -q`.
-- Coding agents working in this repository must **not** run commands that contact NeuroGitea (see `.github/copilot-instructions.md`).
+- Coding agents working in this repository must **not** run commands that contact NeuroData (see `.github/copilot-instructions.md`).
 - Keep `docs/` for end users: short, plain language, no deployment or internals. Put everything else here.

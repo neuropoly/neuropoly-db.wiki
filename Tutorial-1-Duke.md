@@ -9,7 +9,7 @@ flowchart LR
 	NIFTI --> BIDS[Organize as BIDS]
 	PROJECTS[Duke projects] --> CURATE[Project-specific organization]
 	BIDS --> CURATE
-	CURATE --> FORGE[Share curated dataset on NeuroGitea]
+	CURATE --> FORGE[Share curated dataset on NeuroData]
 ```
 
 [[images/duke_data_tree.png|alt=Duke data tree]]
@@ -24,4 +24,4 @@ Research projects most often never use the raw DICOM files directly. Instead, th
 
 The `projects` directory contains organized research projects. Each project typically has its own subdirectory, which may include processed data, analysis scripts, results and documentation. Unlike the raw mri data, the structure within each project is often standardized according to the needs of the research team, making it easier to navigate and manage the data relevant to a specific study.
 
-Next: [Part 2 - Access organized data on NeuroGitea](Tutorial-2-NeuroGitea)
+Next: [Part 2 - Access organized data on NeuroData](Tutorial-2-NeuroData)

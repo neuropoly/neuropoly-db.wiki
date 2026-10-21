@@ -7,7 +7,7 @@ Where datasets can come from, and how to use each source. Every provider downloa
 ```mermaid
 flowchart TD
 	INPUT[Dataset identifier] --> SOURCE{Where is it hosted?}
-	SOURCE -->|NeuroPoly forge| GITEA[NeuroGitea]
+	SOURCE -->|NeuroPoly forge| GITEA[NeuroData]
 	SOURCE -->|Git URL / path| GIT[Git]
 	SOURCE -->|Dataset handle| KAGGLE[Kaggle]
 	SOURCE -->|Dataset ID / DOI| MENDELEY[Mendeley Data]
@@ -28,7 +28,7 @@ flowchart TD
 
 | Provider | Command | Identifier | Extra | Credentials | Cache |
 |----------|---------|------------|-------|-------------|-------|
-| [NeuroGitea](Development-Provider-NeuroGitea) | `convert bagel gitea`, `download` | dataset name | `gitea` | `NP_GITEA_APP_*` (required) | no |
+| [NeuroData](Development-Provider-NeuroData) | `convert bagel gitea`, `download` | dataset name | `gitea` | `NP_GITEA_APP_*` (required) | no |
 | [Git](Development-Provider-Git) | `convert bagel git` | repository URL or path | `git` (empty) | `NP_GIT_USER`/`NP_GIT_TOKEN` (private HTTP repos) | optional |
 | [Kaggle](Development-Provider-Kaggle) | `convert bagel kaggle` | `user/dataset_name` | `kaggle` | Kaggle API credentials (private data) | **required** |
 | [Mendeley Data](Development-Provider-Mendeley) | `convert bagel mendeley` | dataset ID or DOI | `mendeley` (empty) | `NP_MENDELEY_ACCESS_TOKEN` (restricted data) | optional, verified |
@@ -44,7 +44,7 @@ Every provider page follows the same order: **Install** → **Access** → **Dow
 ```bash
 uv sync --active --extra <provider>        # or --extra all; missing extras are reported by name
 cp template.env .env                       # fill in the provider's variables
-set -a; source .env; set +a                # providers other than NeuroGitea read the environment only
+set -a; source .env; set +a                # providers other than NeuroData read the environment only
 ```
 
 All provider commands share the conversion options (`--mode`, `--bids-version`, `--suffix-alias`, `--bids-severity-threshold`, ...): see [CLI reference](Development-CLI-Reference#npdb-convert-bagel-shared-options).

@@ -20,9 +20,9 @@ For the big picture, see [Data management platform at a glance](Data-Management-
 ## Tutorials
 
 - [Part 1 - Access and organize data on Duke](Tutorial-1-Duke)
-- [Part 2 - Access organized data on NeuroGitea](Tutorial-2-NeuroGitea)
+- [Part 2 - Access organized data on NeuroData](Tutorial-2-NeuroData)
 - [Part 3 - Find and download data with Neurobagel](Tutorial-3-Neurobagel)
-- [Part 4 - Publish a NeuroGitea dataset on Neurobagel](Tutorial-4-NeuroGitea-to-Neurobagel)
+- [Part 4 - Publish a NeuroData dataset on Neurobagel](Tutorial-4-NeuroData-to-Neurobagel)
 - [Part 5 - Curate external datasets with npdb](Tutorial-5-npdb-Automation)
 
 Parts 4 and 5 are about **curating** datasets. They link to the developer pages for details.

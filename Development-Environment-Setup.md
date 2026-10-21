@@ -173,7 +173,7 @@ cp template.env .env
 | `NP_KAGGLE_*`, `NP_OPENNEURO_TOKEN`, `NP_ZENODO_TOKEN`, `NP_MENDELEY_*`, `NP_MIDRC_*`, `NP_FIGSHARE_TOKEN` | the matching provider, see [Providers](Development-Providers) |
 | `NB_*`, `COMPOSE_*`, `LOCAL_GRAPH_DATA` | the development Neurobagel node, see [Neurobagel deployment](Development-Neurobagel-Deployment) |
 
-To get NeuroGitea credentials, follow the user guide [docs/get-access.md](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md).
+To get NeuroData credentials, follow the user guide [docs/get-access.md](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md).
 
 ## Running the tests
 
@@ -185,4 +185,4 @@ Always use the project environment (system `pytest` lacks the dependencies):
 .venv/bin/python -m pytest -q -k midrc
 ```
 
-The test suite runs offline. Do not add tests that contact NeuroGitea or other remote services; mock the managers instead (see `test/test_download.py` for examples patching `npdb.cli.cli.load_dotenv` and the managers).
+The test suite runs offline. Do not add tests that contact NeuroData or other remote services; mock the managers instead (see `test/test_download.py` for examples patching `npdb.cli.cli.load_dotenv` and the managers).

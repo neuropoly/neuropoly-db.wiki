@@ -7,7 +7,7 @@ How to turn a BIDS dataset into Neurobagel JSON-LD files with `npdb convert bage
 ```mermaid
 flowchart TD
   SOURCE{Dataset location} -->|already local| LOCAL[npdb convert bagel local]
-  SOURCE -->|NeuroGitea| GITEA[npdb convert bagel gitea]
+  SOURCE -->|NeuroData| GITEA[npdb convert bagel gitea]
   SOURCE -->|other provider| PROVIDER[npdb convert bagel provider]
   LOCAL --> CHECK[BIDS validate and repair]
   GITEA --> FETCH[Fetch, unpack, prepare]
@@ -23,7 +23,7 @@ flowchart TD
 - [Choose the entry point](#choose-the-entry-point)
 - [What the pipeline does](#what-the-pipeline-does)
 - [Local BIDS datasets](#local-bids-datasets)
-- [Datasets hosted on NeuroGitea](#datasets-hosted-on-neurogitea)
+- [Datasets hosted on NeuroData](#datasets-hosted-on-neurodata)
 - [Annotation modes](#annotation-modes)
 - [Extending imaging modality support](#extending-imaging-modality-support)
 - [Publishing the output](#publishing-the-output)
@@ -34,7 +34,7 @@ flowchart TD
 | If your dataset... | Use |
 |--------------------|-----|
 | is already on your machine or on shared storage (e.g. Duke) | `npdb convert bagel local` |
-| is a repository in the `datasets` organization on NeuroGitea | `npdb convert bagel gitea` |
+| is a repository in the `datasets` organization on NeuroData | `npdb convert bagel gitea` |
 | is any other git repository | `npdb convert bagel git` ([Git provider](Development-Provider-Git)) |
 
 ## What the pipeline does
@@ -72,19 +72,19 @@ npdb convert bagel local <input_dir> <online_url> <output_dir> [--access-type <v
 
 ![npdb convert bagel local --help](images/dev/npdb_convert_bagel_local.png)
 
-## Datasets hosted on NeuroGitea
+## Datasets hosted on NeuroData
 
 ### Prerequisites
 
 1. The `gitea` extra (included in `all` and `download`).
-2. A NeuroGitea account with an SSH key and token: follow the user guide [docs/get-access.md](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md).
+2. A NeuroData account with an SSH key and token: follow the user guide [docs/get-access.md](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md).
 3. In `.env`:
 
    | Variable | Value |
    |----------|-------|
    | `NP_GITEA_APP_URL` | `https://data.neuro.polymtl.ca` (or another Forgejo instance) |
-   | `NP_GITEA_APP_USER` | your NeuroGitea username |
-   | `NP_GITEA_APP_TOKEN` | your NeuroGitea token |
+   | `NP_GITEA_APP_USER` | your NeuroData username |
+   | `NP_GITEA_APP_TOKEN` | your NeuroData token |
 
 ### Command
 
@@ -94,7 +94,7 @@ npdb convert bagel gitea <dataset> <output_dir>
 
 `<dataset>` is the repository name under the `datasets` organization (e.g. `whole-spine`). The repository is cloned (metadata only, no annex content) and passed to the local pipeline. `RepositoryURL` and the access type are read from the repository.
 
-![npdb convert bagel gitea --help](images/dev/npdb_convert_bagel_gitea.png)
+![npdb convert bagel gitea --help](images/dev/npdb_convert_bagel_neurodata.png)
 
 ## Annotation modes
 
@@ -197,7 +197,7 @@ npdb repair bids /mnt/duke/projects/my-study/bids --dry-run
 npdb convert bagel local /mnt/duke/projects/my-study/bids \
     https://data.neuro.polymtl.ca/datasets/my-study ./out --access-type restricted
 
-# NeuroGitea dataset, assisted annotation in a visible browser
+# NeuroData dataset, assisted annotation in a visible browser
 npdb convert bagel gitea whole-spine ./out --mode assist --headed
 
 # Fully automated run with an LLM, keeping screenshots for review

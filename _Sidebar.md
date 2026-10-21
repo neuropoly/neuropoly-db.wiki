@@ -8,9 +8,9 @@
 **Tutorials**
 
 1. [Duke](Tutorial-1-Duke)
-2. [NeuroGitea](Tutorial-2-NeuroGitea)
+2. [NeuroData](Tutorial-2-NeuroData)
 3. [Neurobagel](Tutorial-3-Neurobagel)
-4. [NeuroGitea to Neurobagel](Tutorial-4-NeuroGitea-to-Neurobagel)
+4. [NeuroData to Neurobagel](Tutorial-4-NeuroData-to-Neurobagel)
 5. [Curating with npdb](Tutorial-5-npdb-Automation)
 
 **[Development](Development)**
@@ -30,7 +30,7 @@
 
 *[Providers](Development-Providers)*
 
-- [NeuroGitea](Development-Provider-NeuroGitea)
+- [NeuroData](Development-Provider-NeuroData)
 - [Git](Development-Provider-Git)
 - [Kaggle](Development-Provider-Kaggle)
 - [Mendeley Data](Development-Provider-Mendeley)

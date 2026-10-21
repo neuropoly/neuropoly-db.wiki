@@ -10,7 +10,7 @@ sequenceDiagram
 	participant CLI as npdb download
 	participant TSV as Query-results TSV
 	participant HTTP as HTTP server
-	participant Git as NeuroGitea / Git
+	participant Git as NeuroData / Git
 	participant Annex as git-annex
 	participant Disk as Output folder
 	User->>CLI: query.tsv + options
@@ -62,7 +62,7 @@ Datasets with neither a valid `AccessLink` nor `RepositoryURL` + `ImagingSession
 
 ## Credentials and SSL
 
-Git and git-annex downloads go through the NeuroGitea manager and need, in `.env` (current folder first, then the repository root) or the environment:
+Git and git-annex downloads go through the NeuroData manager and need, in `.env` (current folder first, then the repository root) or the environment:
 
 ```bash
 NP_GITEA_APP_URL=https://data.neuro.polymtl.ca
@@ -72,7 +72,7 @@ NP_GITEA_APP_TOKEN=<token>
 
 HTTP downloads need no credentials.
 
-`--no-verify-ssl` is currently **required** for NeuroGitea because the server's certificate chain is not trusted by default clients. The risk is mitigated by the mandatory VPN. `NP_GITEA_APP_VERIFY_SSL` in `template.env` is **not** read by the CLI; only the flag counts. Remove this requirement from the user docs once the chain of trust is fixed.
+`--no-verify-ssl` is currently **required** for NeuroData because the server's certificate chain is not trusted by default clients. The risk is mitigated by the mandatory VPN. `NP_GITEA_APP_VERIFY_SSL` in `template.env` is **not** read by the CLI; only the flag counts. Remove this requirement from the user docs once the chain of trust is fixed.
 
 ## Options
 
@@ -81,7 +81,7 @@ HTTP downloads need no credentials.
 | `--output-dir`, `-o` | current directory | Where files are written. |
 | `--derivatives / --no-derivatives` | derivatives | Include derivatives (git mode). |
 | `--max-workers` | 4 | Parallel HTTP downloads. |
-| `--verify-ssl / --no-verify-ssl` | verify | SSL verification towards NeuroGitea (git mode). |
+| `--verify-ssl / --no-verify-ssl` | verify | SSL verification towards NeuroData (git mode). |
 | `--verbose`, `-v` | off | Print each git command before it runs. |
 
 ## Examples
@@ -97,4 +97,4 @@ npdb download --no-verify-ssl --no-derivatives -v results.tsv -o ./my-cohort
 npdb download --max-workers 8 results.tsv -o ./downloads
 ```
 
-Tests for this command live in `test/test_download.py` and mock the NeuroGitea manager; they must stay offline.
+Tests for this command live in `test/test_download.py` and mock the NeuroData manager; they must stay offline.

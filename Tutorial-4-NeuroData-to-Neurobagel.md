@@ -1,13 +1,13 @@
-# Publish a NeuroGitea dataset on Neurobagel
+# Publish a NeuroData dataset on Neurobagel
 
-This part is for **curators**: people who add or update datasets so others can find them in Neurobagel. You will take a BIDS dataset from NeuroGitea, clean its participant information, convert it to Neurobagel's format, test it on your own Neurobagel node, and submit it.
+This part is for **curators**: people who add or update datasets so others can find them in Neurobagel. You will take a BIDS dataset from NeuroData, clean its participant information, convert it to Neurobagel's format, test it on your own Neurobagel node, and submit it.
 
 Details for every step are in the [Development](Development) pages linked below.
 
 ```mermaid
 sequenceDiagram
   actor Curator
-  participant Forge as NeuroGitea
+  participant Forge as NeuroData
   participant CLI as npdb
   participant Browser as Annotation tool
   participant Node as Local Neurobagel node
@@ -30,7 +30,7 @@ sequenceDiagram
 ## Before you start
 
 - [Development environment](Development-Environment-Setup), including the Rust BIDS validator and browser automation (`uv sync --active --dev --all-extras`, `uv run playwright install --with-deps chromium`).
-- A NeuroGitea account with an SSH key and token, saved in `.env` ([Get access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md)):
+- A NeuroData account with an SSH key and token, saved in `.env` ([Get access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md)):
 
   ```bash
   NP_GITEA_APP_URL=https://data.neuro.polymtl.ca
@@ -73,7 +73,7 @@ git diff participants.tsv participants.json
 
 If columns use lab-specific names, write a header map (`{"age": ["age_at_scan"]}`) and pass `--header-map`. More in [Participants standardization](Development-Standardization).
 
-Commit the cleaned files back to NeuroGitea following the dataset's contribution rules (branch + pull request).
+Commit the cleaned files back to NeuroData following the dataset's contribution rules (branch + pull request).
 
 ## 4. Convert to Neurobagel
 
@@ -84,7 +84,7 @@ cd ..
 npdb convert bagel gitea <dataset> ./bagel-out --mode assist --headed
 ```
 
-The command clones the dataset from NeuroGitea, repairs and validates it, annotates it, and writes JSON-LD files into `./bagel-out`. Annotation modes and imaging modality handling are explained in [Ingestion](Development-Ingestion).
+The command clones the dataset from NeuroData, repairs and validates it, annotates it, and writes JSON-LD files into `./bagel-out`. Annotation modes and imaging modality handling are explained in [Ingestion](Development-Ingestion).
 
 ## 5. Test on your node
 

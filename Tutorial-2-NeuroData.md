@@ -1,13 +1,13 @@
-# Access organized data on NeuroGitea
+# Access organized data on NeuroData
 
-[Forgejo](https://forgejo.org/) is a platform for hosting and managing Git repositories, similar to GitHub and GitLab. It allows users to collaborate on projects, track changes, and manage code efficiently. It is particularly useful for research projects that involve code development, version control, and collaborative work, ensuring that all team members have access to the latest updates and can contribute effectively. The NeuroPoly lab hosts its own Forgejo instance, [NeuroGitea](https://data.neuro.polymtl.ca), which contains many datasets organized following the [BIDS standard](https://bids.neuroimaging.io/).
+[Forgejo](https://forgejo.org/) is a platform for hosting and managing Git repositories, similar to GitHub and GitLab. It allows users to collaborate on projects, track changes, and manage code efficiently. It is particularly useful for research projects that involve code development, version control, and collaborative work, ensuring that all team members have access to the latest updates and can contribute effectively. The NeuroPoly lab hosts its own Forgejo instance, [NeuroData](https://data.neuro.polymtl.ca), which contains many datasets organized following the [BIDS standard](https://bids.neuroimaging.io/).
 
 ```mermaid
 sequenceDiagram
    actor User
-   participant Browser as NeuroGitea website
+   participant Browser as NeuroData website
    participant Git as git client
-   participant Server as NeuroGitea repository
+   participant Server as NeuroData repository
    participant Annex as git-annex
    User->>Browser: Sign in on VPN and browse datasets
    Browser-->>User: Repository URL and BIDS tree
@@ -22,15 +22,15 @@ sequenceDiagram
 
 ## Prerequisites
 
-NeuroGitea hosts both the imaging data and its associated metadata. While the `git` protocol can handle the lightweight metadata files efficiently, it is not suitable for large imaging data. Instead, it uses `git-annex` to index those.
+NeuroData hosts both the imaging data and its associated metadata. While the `git` protocol can handle the lightweight metadata files efficiently, it is not suitable for large imaging data. Instead, it uses `git-annex` to index those.
 
 1. Install [git](https://git-scm.com/install/linux).
 
 2. Install [git-annex](https://git-annex.branchable.com/install/).
 
-3. If not done already, set up your NeuroGitea account and SSH key: follow [Get access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md) (or the [intranet initial setup](https://intranet.neuro.polymtl.ca/data/git-datasets.html#initial-setup)).
+3. If not done already, set up your NeuroData account and SSH key: follow [Get access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md) (or the [intranet initial setup](https://intranet.neuro.polymtl.ca/data/git-datasets.html#initial-setup)).
 
-## Accessing NeuroGitea
+## Accessing NeuroData
 
 1. Navigate to [data.neuro.polymtl.ca](https://data.neuro.polymtl.ca) (VPN required) and log in with your GE credentials.
 

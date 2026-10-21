@@ -2,7 +2,7 @@
 
 This part is for **curators**. Many useful datasets live outside NeuroPoly: OpenNeuro, Zenodo, Kaggle, Mendeley Data, Figshare, MIDRC, or plain git repositories. `npdb` fetches them, fixes their structure, and converts them for Neurobagel, with as little manual work as you allow it.
 
-Complete [Part 4](Tutorial-4-NeuroGitea-to-Neurobagel) first; the same pipeline runs here, only the source changes.
+Complete [Part 4](Tutorial-4-NeuroData-to-Neurobagel) first; the same pipeline runs here, only the source changes.
 
 ```mermaid
 flowchart TD
@@ -65,6 +65,6 @@ Per-provider variables: [Providers](Development-Providers). MIDRC needs registra
 
 ## 5. Test and submit
 
-Same as [Part 4, steps 5 and 6](Tutorial-4-NeuroGitea-to-Neurobagel#5-test-on-your-node).
+Same as [Part 4, steps 5 and 6](Tutorial-4-NeuroData-to-Neurobagel#5-test-on-your-node).
 
 All commands and options: [CLI reference](Development-CLI-Reference).
