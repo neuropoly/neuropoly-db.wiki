@@ -44,7 +44,7 @@ uv sync --active --extra midrc
 Native tools (see [Environment setup](Development-Environment-Setup#native-tools)):
 
 - `dcm2niix` on `PATH`: **required** to convert DICOM series.
-- `bids-validator-rust`: `bash scripts/install_bids_validator.sh`.
+- `bids-validator`: bundled in npdb wheels; source development uses `bash scripts/install_bids_validator.sh`.
 
 Optional, outside `npdb`: the official [Gen3 Data Client](https://docs.gen3.org/gen3-resources/tools/data-client/) (`gen3-client`) for manual downloads.
 

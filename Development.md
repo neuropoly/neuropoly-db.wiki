@@ -47,7 +47,7 @@ flowchart LR
 | `src/npdb/resources/`                            | Default phenotype dictionary (`phenotype_mappings.json`).                                            |
 | `config/`                                        | NeuroPoly vocabularies (imaging modalities, categorical terms).                                        |
 | `scripts/`                                       | Neurobagel API patches and native tool installer.                                                      |
-| `tools/bids-validator-rust/`                     | Pinned Rust BIDS validator runner.                                                                     |
+| `tools/bids-validator-rust/`                     | Pinned rordenlab Rust BIDS validator source (MIT).                                                      |
 | `docker-compose.yml`, `neurobagel-recipes/`    | Development Neurobagel node.                                                                           |
 | `seed-datasets/`                                 | JSON-LD files served by the NeuroPoly Neurobagel node (private submodule).                             |
 | `docs/`                                          | **User** documentation only. Developer content lives in this wiki.                               |

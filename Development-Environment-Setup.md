@@ -35,10 +35,10 @@ flowchart TD
    git submodule update --init --recursive
    ```
 
-   Without access to the private [seed datasets repository](https://github.com/neuropoly/neurobagel-datasets), initialize only the recipes:
+   Without access to the private [seed datasets repository](https://github.com/neuropoly/neurobagel-datasets), initialize only the public recipes and validator:
 
    ```bash
-   git submodule update --init --recursive neurobagel-recipes
+   git submodule update --init --recursive -- neurobagel-recipes tools/bids-validator-rust
    ```
 
 3. Open the folder in VS Code and run **Dev Containers: Reopen in Container**.
@@ -55,12 +55,12 @@ The container ([.devcontainer/Dockerfile](https://github.com/neuropoly/neuropoly
 
 ## Option B: local installation
 
-Prerequisites: [Python 3.12+](https://www.python.org/downloads/), [uv](https://docs.astral.sh/uv/getting-started/installation/), [Rust 1.85+ with Cargo](https://rustup.rs/), `git`, `git-annex`.
+Prerequisites: [Python 3.12+](https://www.python.org/downloads/), [uv](https://docs.astral.sh/uv/getting-started/installation/), [Rust 1.90+ with Cargo](https://rustup.rs/), `git`, `git-annex`. Rust is for source development; binary wheels already contain the validator.
 
 ```bash
 git clone https://github.com/neuropoly/neuropoly-db.git
 cd neuropoly-db
-git submodule update --init --recursive neurobagel-recipes
+git submodule update --init --recursive -- neurobagel-recipes tools/bids-validator-rust
 
 uv venv .venv
 source .venv/bin/activate
@@ -76,7 +76,7 @@ Then install the [native tools](#native-tools).
 
 ## Dependency extras and groups
 
-Every provider backend has its own **extra**; development tools are a **dependency group**. The core install has no provider libraries and every command still loads: a provider whose extra is missing stops with `... requires the '<extra>' extra. Install it with: pip install 'npdb[<extra>]'`. Missing system tools (`git`, `git-annex`, `dcm2niix`, `bids-validator-rust`) are reported the same way.
+Every provider backend has its own **extra**; development tools are a **dependency group**. The core install has no provider libraries and every command still loads: a provider whose extra is missing stops with `... requires the '<extra>' extra. Install it with: pip install 'npdb[<extra>]'`. Missing system tools (`git`, `git-annex`, `dcm2niix`) and missing/damaged native validator bundles are reported explicitly.
 
 | Extra | Python packages | Used by |
 |-------|-----------------|---------|
@@ -120,7 +120,7 @@ rm -rf "$T"
 
 ## Native tools
 
-`npdb` uses `dcm2niix` to convert MIDRC DICOM series and the Rust-only `bids-validator-rust` executable to validate datasets before Neurobagel imaging table generation. Missing tools cause actionable errors; no JavaScript, Deno, or Python dataset-validator fallback is invoked. `npdb download` needs neither tool.
+`npdb` uses `dcm2niix` to convert MIDRC DICOM series and the Rust `bids-validator` executable to validate datasets before Neurobagel imaging table generation. Wheels bundle the pinned MIT-licensed [rordenlab upstream](https://github.com/rordenlab/bids-validator-rs); source/editable installs use a verified matching development executable. No JavaScript/Deno or old `bids-validate` fallback is invoked. `npdb download` needs neither tool.
 
 ### Installation
 
@@ -136,24 +136,34 @@ brew install dcm2niix
 Build the pinned validator from the repository root:
 
 ```bash
+git submodule update --init --recursive -- tools/bids-validator-rust
 bash scripts/install_bids_validator.sh
-.venv/bin/bids-validator-rust --version
+.venv/bin/bids-validator --version
 dcm2niix --version
 ```
 
-The script defaults to `$VIRTUAL_ENV` or the project's `.venv`. Pass a different installation prefix as its first argument if needed. It reuses a matching installed binary or builds with `cargo install --locked`; Rust dependencies are pinned by [Cargo.toml](https://github.com/neuropoly/neuropoly-db/blob/main/tools/bids-validator-rust/Cargo.toml) and [Cargo.lock](https://github.com/neuropoly/neuropoly-db/blob/main/tools/bids-validator-rust/Cargo.lock). `uv sync` and `requirements.txt` install Python packages, not these native executables.
+The script defaults to `$VIRTUAL_ENV` or the project's `.venv`. Pass a different installation prefix as its first argument if needed. It reuses a verified matching executable when available (including the dev-container binary); otherwise it builds the vendored pinned source with `cargo build --release --locked` and installs the executable, schema, provenance and notices. Rust dependencies are pinned by Cargo.lock; source identity is in `tools/bids-validator-source.json`. Editable `uv sync` does not force native rebuilding. Normal `uv build` uses Hatchling internally to create a platform-specific wheel; uv remains the workflow tool.
+
+The `Native validator wheels` workflow builds eight target variants and gates them on complete local-wheelhouse installation and validation without external validator/build tools. Linux checks run in a network-disabled container. Source distributions include Rust sources but still require Cargo and its dependencies to build; they are not the offline no-Rust installation route.
+
+The validator source is a Git submodule pinned to the commit in
+`tools/bids-validator-source.json`. When updating it, update that provenance
+record and the runtime identity constants together. GitHub-generated source
+ZIP/tar archives omit submodule contents: use an initialized checkout or the
+npdb sdist instead. Build sdists only from an initialized checkout; they contain
+the actual Rust source files and can build wheels without Git metadata.
 
 The Docker build context of the dev container contains only the validator source and build files; credentials, environment files, dataset caches and extracted images are excluded. Neurobagel API, database and UI services do not use these tools.
 
 ### Validation
 
 ```bash
-.venv/bin/bids-validator-rust /path/to/bids > validation.json
+uv run bids-repair validate /path/to/bids --bids-version 1.11.1 --format json
 ```
 
 The runner checks the raw root and each immediate derivative dataset. It emits JSON and exits nonzero for errors. `npdb convert bagel` uses this same executable before Neurobagel's imaging-table export, replacing its PyBIDS validation gate; the upstream table-generation and indexing libraries remain in use.
 
-The pinned `bids-validate 0.0.3` library is a lightweight structural validator. It checks dataset descriptions, subject-file naming, and derivative provenance; it does **not** establish full sidecar or NIfTI semantic compliance. A zero-error report must not be described as full BIDS semantic certification. Warnings are retained in the report. The Rust runner is separately licensed GPL-3.0-or-later.
+The pinned Rust beta checks filenames, metadata, TSV files and NIfTI headers against its embedded schema (1.2.1, BIDS 1.11.1). A zero-error report is not certification of complete official-validator parity. Warnings and original upstream issue codes are retained; unsupported scientific findings are not repaired speculatively. Arbitrary alternate schemas/target versions are explicitly rejected.
 
 ## Environment variables
 

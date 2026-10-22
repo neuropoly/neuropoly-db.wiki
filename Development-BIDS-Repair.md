@@ -39,7 +39,9 @@ Supported repairs are structural, not scientific transformations:
 
 Scientific metadata is never inferred. Malformed JSON and ambiguous metadata are reported rather than rewritten.
 
-Validation uses the Rust `bids-validator-rust` runner (see [Environment setup](Development-Environment-Setup#native-tools)). It is a structural validator; a zero-error result is not full BIDS certification.
+Validation uses the bundled MIT-licensed [rordenlab/bids-validator-rs](https://github.com/rordenlab/bids-validator-rs) beta (see [Environment setup](Development-Environment-Setup#native-tools)). Standard metadata, TSV and NIfTI-header checks are enabled, so previously accepted datasets may have new errors. Only conservative structural repairs are automated. This beta is not certified complete official-validator parity.
+
+The pinned native schema is 1.2.1 for BIDS 1.11.1. Standalone target selection rejects other versions and non-identical custom schemas before repair; a Python schema cannot retarget the native engine. Use an explicit compatible version offline, not `latest`.
 
 ## During conversion
 
