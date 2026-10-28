@@ -195,4 +195,4 @@ Always use the project environment (system `pytest` lacks the dependencies):
 .venv/bin/python -m pytest -q -k midrc
 ```
 
-The test suite runs offline. Do not add tests that contact NeuroData or other remote services; mock the managers instead (see `test/test_download.py` for examples patching `npdb.cli.cli.load_dotenv` and the managers).
+The test suite runs offline. Do not add tests that contact NeuroData or other remote services; mock the providers instead (see `test/test_download.py` for examples patching `npdb.cli.cli.load_dotenv` and the providers).

@@ -2,7 +2,7 @@
 
 [← Development](Development) · [Providers](Development-Providers)
 
-Infrastructure shared by every `npdb convert bagel <provider>` command: how a provider manager is built, what happens to downloaded files before conversion, the cache rule, credential loading, and how to add a provider. Per-provider usage lives in [Providers](Development-Providers).
+Infrastructure shared by every `npdb convert bagel <provider>` command: how a provider is built, what happens to downloaded files before conversion, the cache rule, credential loading, and how to add a provider. Per-provider usage lives in [Providers](Development-Providers).
 
 - [Flow](#flow)
 - [Code map](#code-map)
@@ -18,14 +18,14 @@ Infrastructure shared by every `npdb convert bagel <provider>` command: how a pr
 sequenceDiagram
     actor User
     participant CLI as npdb convert bagel
-    participant Factory as ProviderManagerFactory
-    participant Provider as Provider manager
+    participant Factory as ProviderFactory
+    participant Provider as Provider
     participant Prep as Shared preparation
     participant Pipeline as Local conversion pipeline
     participant Output as Output directory
     User->>CLI: provider + identifier + options
     CLI->>Factory: create(provider, credentials, cache)
-    Factory-->>CLI: manager
+    Factory-->>CLI: provider
     CLI->>Provider: fetch(identifier, staging path)
     Provider->>Provider: Download provider files
     Provider->>Prep: prepare_fetched(staging root)
@@ -47,15 +47,15 @@ sequenceDiagram
 
 | Path | Role |
 |------|------|
-| `src/npdb/managers/model.py` | `ProviderName` enum, `ProviderManager` base (`fetch`, `unpack`, `prepare`, `prepare_fetched`, `describe`, `ensure_cache_dir`), `GitManager` (sparse clone, auth headers). |
-| `src/npdb/managers/preparation.py` | `unpack_provider_archives`, `extract_archive`, `prepare_provider_dataset`. |
-| `src/npdb/managers/<provider>.py` | One manager per provider. |
-| `src/npdb/factories.py` | `ProviderManagerFactory.create` (reads credentials from the environment), `GiteaManagerFactory`. |
+| `src/npdb/providers/model.py` | `ProviderName` enum, `Provider` base (`fetch`, `unpack`, `prepare`, `prepare_fetched`, `describe`, `ensure_cache_dir`), `GitProvider` (sparse clone, auth headers). |
+| `src/npdb/providers/preparation.py` | `unpack_provider_archives`, `extract_archive`, `prepare_provider_dataset`. |
+| `src/npdb/providers/<provider>.py` | One provider per provider. |
+| `src/npdb/factories.py` | `ProviderFactory.create` (reads credentials from the environment), `GiteaProviderFactory`. |
 | `src/npdb/cli/cli.py` | One `@bagel.command` per provider, all calling `_provider_call`. |
 
 ## Unpacking
 
-`ProviderManager.unpack` scans the download for ZIP and TAR archives (including gzip, bzip2 and xz compressed TAR):
+`Provider.unpack` scans the download for ZIP and TAR archives (including gzip, bzip2 and xz compressed TAR):
 
 - Each archive is extracted into the directory containing it and deleted **only after** successful extraction.
 - Member paths are validated; unsafe paths fail extraction.
@@ -64,7 +64,7 @@ sequenceDiagram
 
 ## Preparation
 
-`ProviderManager.prepare` first selects the dataset root, then normalizes common layouts into a BIDS root:
+`Provider.prepare` first selects the dataset root, then normalizes common layouts into a BIDS root:
 
 0. If the staging root has no `dataset_description.json` and no `sub-*` entry, the shallowest nested folder that looks like a dataset (`participants.tsv`, `rawdata/` or `sub-*` folders) is used instead. This handles archives wrapped in a folder such as `<repo>-<commit>/` (Zenodo GitHub releases, Mendeley). Hidden folders, `__MACOSX` and the auxiliary folders below are ignored; several candidates raise an error.
 1. If no `derivatives/` exists, non-hidden top-level directories other than `rawdata`, `sub-*`, `sourcedata`, `stimuli`, `code` and `phenotype` are moved into a new `derivatives/`.
@@ -78,7 +78,7 @@ Providers can override `unpack`/`prepare` (MIDRC converts DICOMs and builds deri
 Providers that download large archives or bundles use a persistent local cache:
 
 - `--cache-dir` on the CLI, otherwise `NP_NPDB_CACHE_DIR`.
-- A manager with `requires_cache = True` (Kaggle), or one that calls `ensure_cache_dir(required=True)` (MIDRC Discovery), fails with: *A cache directory is required for this provider. Pass --cache-dir or set NP_NPDB_CACHE_DIR.*
+- A provider with `requires_cache = True` (Kaggle), or one that calls `ensure_cache_dir(required=True)` (MIDRC Discovery), fails with: *A cache directory is required for this provider. Pass --cache-dir or set NP_NPDB_CACHE_DIR.*
 - This avoids silently downloading very large archives into a temporary directory that may be cleaned up, or that fills the system disk.
 
 ```bash
@@ -87,7 +87,7 @@ export NP_NPDB_CACHE_DIR="$HOME/.cache/npdb-downloads"
 
 ## Credentials and environment
 
-`ProviderManagerFactory.create` reads provider credentials from **process environment variables** (`NP_GIT_*`, `NP_MENDELEY_ACCESS_TOKEN`, `NP_MIDRC_*`, `NP_ZENODO_TOKEN`, `NP_FIGSHARE_TOKEN`); CLI options (`--token`, `--credentials-path`, `--endpoint`) take precedence.
+`ProviderFactory.create` reads provider credentials from **process environment variables** (`NP_GIT_*`, `NP_MENDELEY_ACCESS_TOKEN`, `NP_MIDRC_*`, `NP_ZENODO_TOKEN`, `NP_FIGSHARE_TOKEN`); CLI options (`--token`, `--credentials-path`, `--endpoint`) take precedence.
 
 > [!IMPORTANT]
 > `.env` is loaded automatically only by `npdb download` and `npdb convert bagel gitea`. For the other providers, export it first:
@@ -121,15 +121,15 @@ Use existing providers as references for techniques, not templates to duplicate 
 
 | Technique | Reference |
 |---------------|---------------------|
-| Lazy optional-client import, one download call | [OpenNeuro manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/openneuro.py) |
-| HTTP API, redirects, collection files | [Figshare manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/figshare.py) |
-| Integrity checks, cache, authentication fallback | [Mendeley manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/mendeley.py) |
-| Authenticated manifests and specialized BIDS assembly | [MIDRC manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/midrc.py) |
-| Git repository | [Git manager](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/git.py) |
+| Lazy optional-client import, one download call | [OpenNeuro provider](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/openneuro.py) |
+| HTTP API, redirects, collection files | [Figshare provider](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/figshare.py) |
+| Integrity checks, cache, authentication fallback | [Mendeley provider](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/mendeley.py) |
+| Authenticated manifests and specialized BIDS assembly | [MIDRC provider](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/midrc.py) |
+| Git repository | [Git provider](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/git.py) |
 
 ### 2. Register the provider name
 
-[`ProviderName`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/model.py#L30) is the canonical internal key used by the factory and CLI. Add the backend's lowercase key there:
+[`ProviderName`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/model.py#L30) is the canonical internal key used by the factory and CLI. Add the backend's lowercase key there:
 
 ```python
 class ProviderName(str, Enum):
@@ -137,21 +137,21 @@ class ProviderName(str, Enum):
     EXAMPLE = "example"
 ```
 
-Use that key for the CLI subcommand, manager `provider_name`, and dependency extra. The wiki page may use a readable display name, but follow the `Development-Provider-<Name>` filename convention.
+Use that key for the CLI subcommand, provider `provider_name`, and dependency extra. The wiki page may use a readable display name, but follow the `Development-Provider-<Name>` filename convention.
 
-### 3. Implement the manager
+### 3. Implement the provider
 
-Create `src/npdb/managers/example.py` as a subclass of [`ProviderManager`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/model.py#L78). Its contract is: accept an identifier and staging path, fetch source files there, and return the prepared BIDS root. The base `prepare_fetched()` runs unpacking and common layout preparation exactly once.
+Create `src/npdb/providers/example.py` as a subclass of [`Provider`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/model.py#L78). Its contract is: accept an identifier and staging path, fetch source files there, and return the prepared BIDS root. The base `prepare_fetched()` runs unpacking and common layout preparation exactly once.
 
 ```python
 from pathlib import Path
 from typing import Any, ClassVar
 
 from npdb.extras import require_module
-from npdb.managers.model import ProviderManager, ProviderName
+from npdb.providers.model import Provider, ProviderName
 
 
-class ExampleProviderManager(ProviderManager):
+class ExampleProvider(Provider):
     provider_name: ClassVar[ProviderName] = ProviderName.EXAMPLE
 
     def __init__(self, token: str | None = None, cache_dir: str | Path | None = None):
@@ -199,11 +199,11 @@ uv lock
 uv sync --active --extra example
 ```
 
-If the manager uses credentials, add their **names and comments, not secrets**, to [`template.env`](https://github.com/neuropoly/neuropoly-db/blob/main/template.env). [`ProviderManagerFactory.create`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/factories.py#L79) reads environment variables and CLI values, then constructs the manager. Add a branch like this, adapting constructor fields to the manager:
+If the provider uses credentials, add their **names and comments, not secrets**, to [`template.env`](https://github.com/neuropoly/neuropoly-db/blob/main/template.env). [`ProviderFactory.create`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/factories.py#L79) reads environment variables and CLI values, then constructs the provider. Add a branch like this, adapting constructor fields to the provider:
 
 ```python
 if provider_name == ProviderName.EXAMPLE:
-    return ExampleProviderManager(
+    return ExampleProvider(
         token=token or os.environ.get("NP_EXAMPLE_TOKEN"),
         cache_dir=cache_dir,
     )
@@ -241,16 +241,16 @@ _provider_call(
 )
 ```
 
-In this example, those names are the values declared by Typer in the command signature. Use the provider's canonical URL and access type, not the placeholder values above. If the factory needs a new provider-specific value, pass it through `_provider_call()` to `ProviderManagerFactory.create()` as well.
+In this example, those names are the values declared by Typer in the command signature. Use the provider's canonical URL and access type, not the placeholder values above. If the factory needs a new provider-specific value, pass it through `_provider_call()` to `ProviderFactory.create()` as well.
 
 ### 6. Test the complete path offline
 
-Use `monkeypatch` or `unittest.mock.patch` at the network/client boundary. Never call the live provider, and never require credentials in CI. A provider is not finished when a mocked manager unit test passes: the shared acceptance test must take a tiny downloaded BIDS fixture through preparation and the real JSON-LD conversion path.
+Use `monkeypatch` or `unittest.mock.patch` at the network/client boundary. Never call the live provider, and never require credentials in CI. A provider is not finished when a mocked provider unit test passes: the shared acceptance test must take a tiny downloaded BIDS fixture through preparation and the real JSON-LD conversion path.
 
-1. **Manager unit tests:** mock the client; assert identifier, credentials, and output path; test success and anticipated failures. For multi-file providers, assert all files share one staging root and `prepare_fetched()` runs once after all downloads.
+1. **Provider unit tests:** mock the client; assert identifier, credentials, and output path; test success and anticipated failures. For multi-file providers, assert all files share one staging root and `prepare_fetched()` runs once after all downloads.
 2. **Preparation tests:** use tiny synthetic archives/layouts. Cover wrapped roots, missing `participants.tsv`, path collisions, unsafe archive members, and any provider-specific transformation. The shared archive rules are tested in [`test/test_provider_archives.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_archives.py).
 3. **CLI conversion test:** invoke `npdb convert bagel example ...`; mock the remote fetch and browser annotation, but assert the prepared BIDS root reaches the conversion pipeline and a JSON-LD file is written. See the synthetic end-to-end test in [`test/test_midrc.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_midrc.py#L518).
-4. **Limited-install test:** add the module/extra/manager case to [`test/test_extras.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_extras.py#L44). Confirm the package is imported lazily, missing-extra guidance names `npdb[example]`, and `npdb --help` still works.
+4. **Limited-install test:** add the module/extra/provider case to [`test/test_extras.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_extras.py#L44). Confirm the package is imported lazily, missing-extra guidance names `npdb[example]`, and `npdb --help` still works.
 5. **Provider adequacy test:** add a row to the `PROVIDERS` table in [`test/test_provider_adequacy.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_adequacy.py#L51). Its parametrized checks cover ingestability, missing configuration, HTTP/network failures, and non-BIDS payloads. Only the fetch boundary is mocked; shared unpacking, preparation, validation, and JSON-LD conversion run for real.
 
 Useful existing patterns: [shared preparation](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_dataset.py), [Figshare client mocking](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_figshare.py), [Mendeley integrity/cache cases](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_mendeley.py), and [MIDRC download + conversion](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_midrc.py).

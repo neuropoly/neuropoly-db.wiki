@@ -14,7 +14,7 @@ flowchart LR
         EXT[External providers<br/>OpenNeuro, Zenodo, Kaggle,<br/>Mendeley, Figshare, MIDRC, git]
     end
     subgraph npdb
-        FETCH[Provider managers<br/>fetch / unpack / prepare]
+        FETCH[Providers<br/>fetch / unpack / prepare]
         REPAIR[BIDS validation<br/>and repair]
         STD[Participants<br/>standardization]
         CONV[Neurobagel annotation<br/>and JSON-LD export]
@@ -38,10 +38,11 @@ flowchart LR
 | Path                                               | Content                                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `src/npdb/cli/`                                  | Typer command line (`npdb`), display helpers.                                                        |
-| `src/npdb/managers/`                             | Provider managers (NeuroData, git, Kaggle, Mendeley, MIDRC, OpenNeuro, Zenodo, Figshare).             |
-| `src/npdb/factories.py`                          | Builds managers and AI clients from environment variables.                                             |
+| `src/npdb/providers/`                             | Dataset providers (NeuroData, git, Kaggle, Mendeley, MIDRC, OpenNeuro, Zenodo, Figshare).             |
+| `src/npdb/annotators.py`                         | Neurobagel annotation and BIDS participant standardization workflows.                                |
+| `src/npdb/factories.py`                          | Builds providers and AI clients from environment variables.                                             |
 | `src/npdb/bids_repair.py`                        | BIDS validation and repair workflow.                                                                   |
-| `src/npdb/annotation/`, `src/npdb/automation/` | Annotation modes and Playwright browser automation.                                                    |
+| `src/npdb/annotation/`, `src/npdb/automation/` | Annotation configuration, strategies, mapping, and Playwright browser automation.                    |
 | `src/npdb/external/`                             | Wrappers around external tools (NeuroData client, Neurobagel`bagel`, Rust BIDS validator, DataLad). |
 | `src/npdb/report/`                               | Run ledger, progress observers and provenance files.                                                   |
 | `src/npdb/resources/`                            | Default phenotype dictionary (`phenotype_mappings.json`).                                            |
@@ -71,7 +72,7 @@ Curation pipeline:
 - [Ingestion into Neurobagel](Development-Ingestion): `npdb convert bagel local|gitea`, annotation modes, imaging modality extensions.
 - [Participants standardization](Development-Standardization): `npdb standardize bids`, phenotype dictionaries, header maps.
 - [BIDS validation and repair](Development-BIDS-Repair): `npdb repair bids|recover`, journals and manifests.
-- [Provider framework](Development-Provider-Framework): provider managers, unpacking, preparation, cache rule, adding a provider.
+- [Provider framework](Development-Provider-Framework): providers, unpacking, preparation, cache rule, adding a provider.
 - [Download internals](Development-Download-Internals): how `npdb download` picks HTTP, git or git-annex.
 
 ### Providers

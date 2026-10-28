@@ -134,7 +134,7 @@ The standard Gen3 top-level array (portal exports may add `file_name`, `file_siz
 { "records": [{ "did": "dg.MD1R/00001e99-cdd5-43d1-871a-09b6f9df5dad" }] }
 ```
 
-Duplicate GUIDs are downloaded once. Empty manifests, malformed entries and missing identifiers fail explicitly. Provider code: [`src/npdb/managers/midrc.py`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/managers/midrc.py).
+Duplicate GUIDs are downloaded once. Empty manifests, malformed entries and missing identifiers fail explicitly. Provider code: [`src/npdb/providers/midrc.py`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/providers/midrc.py).
 
 ### Anonymous access checks
 
@@ -177,9 +177,9 @@ Prepared data is at `<fetch-directory>/<dataset>`; source archives, TSVs, interm
 Offline preparation, without credentials or network:
 
 ```python
-from npdb.managers.midrc import MIDRCProviderManager
+from npdb.providers.midrc import MIDRCProvider
 
-provider = MIDRCProviderManager()
+provider = MIDRCProvider()
 staged = provider.unpack("/path/to/local/archive-directory", output_dir="/path/to/new/staging")
 bids = provider.prepare(staged)
 ```

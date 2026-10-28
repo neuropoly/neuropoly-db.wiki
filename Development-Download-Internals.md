@@ -62,7 +62,7 @@ Datasets with neither a valid `AccessLink` nor `RepositoryURL` + `ImagingSession
 
 ## Credentials and SSL
 
-Git and git-annex downloads go through the NeuroData manager and need, in `.env` (current folder first, then the repository root) or the environment:
+Git and git-annex downloads go through the NeuroData provider and need, in `.env` (current folder first, then the repository root) or the environment:
 
 ```bash
 NP_GITEA_APP_URL=https://data.neuro.polymtl.ca
@@ -97,4 +97,4 @@ npdb download --no-verify-ssl --no-derivatives -v results.tsv -o ./my-cohort
 npdb download --max-workers 8 results.tsv -o ./downloads
 ```
 
-Tests for this command live in `test/test_download.py` and mock the NeuroData manager; they must stay offline.
+Tests for this command live in `test/test_download.py` and mock the NeuroData provider; they must stay offline.
