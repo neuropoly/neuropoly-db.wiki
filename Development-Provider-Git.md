@@ -23,7 +23,7 @@ sequenceDiagram
 ## Install
 
 ```bash
-uv sync --active --extra git     # no Python package; exists so npdb[git] is a valid install
+uv sync --active
 ```
 
 System tool: `git` on `PATH` (checked before every git command).

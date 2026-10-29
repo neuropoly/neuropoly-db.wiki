@@ -9,7 +9,7 @@ flowchart TD
    START[Clone repository] --> CHOICE{Choose setup}
    CHOICE -- VS Code --> CONTAINER[Dev container]
    CHOICE -- local --> VENV[Python + uv environment]
-   CONTAINER --> EXTRAS[Provider extras + dev tools]
+   CONTAINER --> EXTRAS[Providers + dev tools]
    VENV --> EXTRAS
    EXTRAS --> BROWSER[Playwright + Chromium]
    EXTRAS --> NATIVE[Native tools: git, validator, dcm2niix]
@@ -17,12 +17,15 @@ flowchart TD
    NATIVE --> TEST
 ```
 
-- [Option A: VS Code dev container (recommended)](#option-a-vs-code-dev-container-recommended)
-- [Option B: local installation](#option-b-local-installation)
-- [Dependency extras and groups](#dependency-extras-and-groups)
-- [Native tools](#native-tools)
-- [Environment variables](#environment-variables)
-- [Running the tests](#running-the-tests)
+- [Development: environment setup](#development-environment-setup)
+  - [Option A: VS Code dev container (recommended)](#option-a-vs-code-dev-container-recommended)
+  - [Option B: local installation](#option-b-local-installation)
+  - [Providers and external tools](#providers-and-external-tools)
+  - [Native tools](#native-tools)
+    - [Installation](#installation)
+    - [Validation](#validation)
+  - [Environment variables](#environment-variables)
+  - [Running the tests](#running-the-tests)
 
 ## Option A: VS Code dev container (recommended)
 
@@ -64,7 +67,7 @@ git submodule update --init --recursive -- neurobagel-recipes tools/bids-validat
 
 uv venv .venv
 source .venv/bin/activate
-uv sync --active --dev --all-extras
+uv sync --active --dev
 
 # Browser automation for --mode assist|auto|full-auto
 uv run playwright install --with-deps chromium
@@ -74,11 +77,11 @@ If `uv venv` asks whether to replace an existing `.venv`, answer `yes`. If it st
 
 Then install the [native tools](#native-tools).
 
-## Dependency extras and groups
+## Providers and external tools
 
-Every provider backend has its own **extra**; development tools are a **dependency group**. The core install has no provider libraries and every command still loads: a provider whose extra is missing stops with `... requires the '<extra>' extra. Install it with: pip install 'npdb[<extra>]'`. Missing system tools (`git`, `git-annex`, `dcm2niix`) and missing/damaged native validator bundles are reported explicitly.
+All provider backends are installed by default. Once [PEP 771](https://peps.python.org/pep-0771/) passes, the plan is to split them into extras and install them all by default. Missing system tools (`git`, `git-annex`, `dcm2niix`) and missing/damaged native validator bundles are reported explicitly.
 
-| Extra | Python packages | Used by |
+| Provider | Python packages | Used by |
 |-------|-----------------|---------|
 | `gitea` | `py-gitea` | `npdb download`, `convert bagel gitea` |
 | `git` | none (system `git`) | `convert bagel git` |
@@ -94,28 +97,9 @@ Every provider backend has its own **extra**; development tools are a **dependen
 | `full` | `all` + `annotation-automation` | curators |
 
 ```bash
-uv sync --active --extra midrc              # one provider
-uv sync --active --extra all                # every provider
-uv sync --active --dev --all-extras         # development: everything + test tools
-pip install 'npdb[midrc] @ git+https://github.com/neuropoly/neuropoly-db'   # pip, single provider
-```
-
-> [!NOTE]
-> A bare `npdb` cannot install every provider by default while `npdb[midrc]` installs only MIDRC: that needs [PEP 771 default extras](https://peps.python.org/pep-0771/), which pip and uv don't support yet. Until then, docs install `npdb[all]`. When support lands, add `default-optional-dependency-keys = ["all"]` to `[project]` in `pyproject.toml`.
-
-End users install with a single command, without cloning:
-
-```bash
-uv tool install "npdb[all] @ git+https://github.com/neuropoly/neuropoly-db"
-```
-
-To test that path, or a limited install, from a checkout:
-
-```bash
-T=$(mktemp -d)
-UV_TOOL_DIR=$T/tools UV_TOOL_BIN_DIR=$T/bin uv tool install "npdb[midrc] @ $PWD"
-$T/bin/npdb convert bagel kaggle u/d ./out --cache-dir $T/c   # -> requires the 'kaggle' extra
-rm -rf "$T"
+uv sync --active              # install all providers
+uv sync --active --dev        # development: adds test tools
+pip install 'npdb @ git+https://github.com/neuropoly/neuropoly-db'   # pip, all providers
 ```
 
 ## Native tools

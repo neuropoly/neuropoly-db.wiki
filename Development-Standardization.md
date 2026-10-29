@@ -40,22 +40,21 @@ npdb standardize bids <bids_dir> [--mode manual|auto|full-auto] [--dry-run]
 
 ![npdb standardize bids --help](images/dev/npdb_standardize_bids.png)
 
-| Option | Effect |
-|--------|--------|
-| `--mode` | `manual` (default), `auto` or `full-auto`. `assist` is not supported here. |
-| `--dry-run` | Print the changes without writing files. |
-| `--no-new-columns` | Do not add missing standard columns. |
-| `--keep-annotations` | Keep the Neurobagel `Annotations` block in `participants.json`. |
-| `--phenotype-dict` | Custom [phenotype dictionary](#phenotype-dictionary---phenotype-dict). |
-| `--header-map` | Custom [header map](#header-map---header-map). |
-| `--headless/--headed`, `--timeout`, `--artifacts-dir` | Browser automation settings for automated modes. |
-| `--ai-provider`, `--ai-model` | LLM used by automated modes (e.g. `ollama` / `neural-chat`). |
+| Option                                                      | Effect                                                                             |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `--mode`                                                  | `manual` (default), `auto` or `full-auto`. `assist` is not supported here. |
+| `--dry-run`                                               | Print the changes without writing files.                                           |
+| `--no-new-columns`                                        | Do not add missing standard columns.                                               |
+| `--keep-annotations`                                      | Keep the Neurobagel `Annotations` block in `participants.json`.                |
+| `--phenotype-dict`                                        | Custom [phenotype dictionary](#phenotype-dictionary---phenotype-dict).              |
+| `--header-map`                                            | Custom [header map](#header-map---header-map).                                      |
+| `--headless/--headed`, `--timeout`, `--artifacts-dir` | Browser automation settings for automated modes.                                   |
+| `--ai-provider`, `--ai-model`                           | LLM used by automated modes (e.g. `ollama` / `neural-chat`).                   |
 
 > [!WARNING]
-> `auto` and `full-auto` need the automation extra:
+> `auto` and `full-auto` need the `playwright` chromium dependencies installed:
 >
 > ```bash
-> uv sync --active --extra annotation-automation
 > uv run playwright install --with-deps chromium
 > ```
 
@@ -108,16 +107,16 @@ The phenotype dictionary maps wanted output descriptors (`age` rather than `age_
 }
 ```
 
-| Field | Description | Required |
-|-------|-------------|----------|
-| `wanted_descriptor` | Column name in the output `participants.tsv`. | yes |
-| `aliases` | Input variants that map to this descriptor. | yes |
-| `confidence` | Number between 0 and 1: importance of this descriptor when several descriptors share aliases. | yes |
-| `variable` | Ontology term for the descriptor, see [context](#context-and-ontologies). | no |
-| `format` | Ontology-compliant value format. | no |
-| `variableType` | `Identifier`, `Continuous` or `Categorical`. | no |
-| `levels` | Allowed values of a `Categorical` variable, see [below](#categorical-variables). | no |
-| `note` | Free-text documentation; not used by the process. | no |
+| Field                 | Description                                                                                   | Required |
+| --------------------- | --------------------------------------------------------------------------------------------- | -------- |
+| `wanted_descriptor` | Column name in the output `participants.tsv`.                                               | yes      |
+| `aliases`           | Input variants that map to this descriptor.                                                   | yes      |
+| `confidence`        | Number between 0 and 1: importance of this descriptor when several descriptors share aliases. | yes      |
+| `variable`          | Ontology term for the descriptor, see [context](#context-and-ontologies).                      | no       |
+| `format`            | Ontology-compliant value format.                                                              | no       |
+| `variableType`      | `Identifier`, `Continuous` or `Categorical`.                                            | no       |
+| `levels`            | Allowed values of a `Categorical` variable, see [below](#categorical-variables).             | no       |
+| `note`              | Free-text documentation; not used by the process.                                             | no       |
 
 Example for `participant_id`, with maximal confidence so it always wins:
 
@@ -174,12 +173,12 @@ Ontologies keep equivalent columns unique (`age` vs `age_years`) and categorical
 }
 ```
 
-| Ontology | Browse terms |
-|----------|--------------|
-| Neurobagel | <https://github.com/neurobagel/communities/blob/main/configs/Neurobagel/config.json> |
-| NCI Thesaurus | <https://evsexplore.semantics.cancer.gov/evsexplore/welcome> |
-| NIDM | <https://github.com/incf-nidash/nidm-specs> |
-| SNOMED CT | <https://snomedbrowser.org> |
+| Ontology      | Browse terms                                                                                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Neurobagel    | [https://github.com/neurobagel/communities/blob/main/configs/Neurobagel/config.json](https://github.com/neurobagel/communities/blob/main/configs/Neurobagel/config.json) |
+| NCI Thesaurus | [https://evsexplore.semantics.cancer.gov/evsexplore/welcome](https://evsexplore.semantics.cancer.gov/evsexplore/welcome)                                                 |
+| NIDM          | [https://github.com/incf-nidash/nidm-specs](https://github.com/incf-nidash/nidm-specs)                                                                                   |
+| SNOMED CT     | [https://snomedbrowser.org](https://snomedbrowser.org)                                                                                                                   |
 
 ## Header map (`--header-map`)
 

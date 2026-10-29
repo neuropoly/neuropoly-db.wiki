@@ -147,7 +147,8 @@ Create `src/npdb/providers/example.py` as a subclass of [`Provider`](https://git
 from pathlib import Path
 from typing import Any, ClassVar
 
-from npdb.extras import require_module
+import provider_client_module
+
 from npdb.providers.model import Provider, ProviderName
 
 
@@ -159,12 +160,9 @@ class ExampleProvider(Provider):
         self.token = token
 
     def fetch(self, identifier: str, output_dir: str | Path, **_: Any) -> Path:
-        client = require_module(
-            "example_client", extra="example", feature="The Example provider"
-        )
         output = Path(output_dir)
         output.mkdir(parents=True, exist_ok=True)
-        client.download(
+        provider_client_module.download(
             identifier=identifier,
             output_dir=str(output),
             token=self.token,
@@ -173,7 +171,6 @@ class ExampleProvider(Provider):
 ```
 
 - The module, token, and method names above are placeholders; match the real client.
-- Keep optional imports inside `fetch()` using `require_module()` so `npdb --help` and other backends work in limited installs.
 - Use [`require_executable()`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/extras.py) for required system programs.
 - If every fetch requires a cache, set `requires_cache = True`; if only some requests do, call `self.ensure_cache_dir(required=True)` for those inputs.
 - Use the base `unpack()` and `prepare()` unless the provider needs a documented exception.
@@ -181,22 +178,17 @@ class ExampleProvider(Provider):
 
 ### 4. Add dependencies and configuration
 
-Add an optional extra in [`pyproject.toml`](https://github.com/neuropoly/neuropoly-db/blob/main/pyproject.toml):
+Add the provider's dependencies to the project using `uv`:
 
-```toml
-[project.optional-dependencies]
-example = ["example-client>=1.0"]
-
-all = [
-  "npdb[git,gitea,kaggle,mendeley,figshare,midrc,openneuro,zenodo,example]",
-]
+```bash
+uv add <dependency> ...
 ```
 
-If the backend uses only core dependencies or system programs, use `example = []` so `npdb[example]` is valid. Update the existing `all` list, then regenerate the lockfile:
+Then regenerate the lockfile:
 
 ```bash
 uv lock
-uv sync --active --extra example
+uv sync --active
 ```
 
 If the provider uses credentials, add their **names and comments, not secrets**, to [`template.env`](https://github.com/neuropoly/neuropoly-db/blob/main/template.env). [`ProviderFactory.create`](https://github.com/neuropoly/neuropoly-db/blob/main/src/npdb/factories.py#L79) reads environment variables and CLI values, then constructs the provider. Add a branch like this, adapting constructor fields to the provider:
@@ -250,8 +242,7 @@ Use `monkeypatch` or `unittest.mock.patch` at the network/client boundary. Never
 1. **Provider unit tests:** mock the client; assert identifier, credentials, and output path; test success and anticipated failures. For multi-file providers, assert all files share one staging root and `prepare_fetched()` runs once after all downloads.
 2. **Preparation tests:** use tiny synthetic archives/layouts. Cover wrapped roots, missing `participants.tsv`, path collisions, unsafe archive members, and any provider-specific transformation. The shared archive rules are tested in [`test/test_provider_archives.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_archives.py).
 3. **CLI conversion test:** invoke `npdb convert bagel example ...`; mock the remote fetch and browser annotation, but assert the prepared BIDS root reaches the conversion pipeline and a JSON-LD file is written. See the synthetic end-to-end test in [`test/test_midrc.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_midrc.py#L518).
-4. **Limited-install test:** add the module/extra/provider case to [`test/test_extras.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_extras.py#L44). Confirm the package is imported lazily, missing-extra guidance names `npdb[example]`, and `npdb --help` still works.
-5. **Provider adequacy test:** add a row to the `PROVIDERS` table in [`test/test_provider_adequacy.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_adequacy.py#L51). Its parametrized checks cover ingestability, missing configuration, HTTP/network failures, and non-BIDS payloads. Only the fetch boundary is mocked; shared unpacking, preparation, validation, and JSON-LD conversion run for real.
+4. **Provider adequacy test:** add a row to the `PROVIDERS` table in [`test/test_provider_adequacy.py`](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_adequacy.py#L51). Its parametrized checks cover ingestability, missing configuration, HTTP/network failures, and non-BIDS payloads. Only the fetch boundary is mocked; shared unpacking, preparation, validation, and JSON-LD conversion run for real.
 
 Useful existing patterns: [shared preparation](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_provider_dataset.py), [Figshare client mocking](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_figshare.py), [Mendeley integrity/cache cases](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_mendeley.py), and [MIDRC download + conversion](https://github.com/neuropoly/neuropoly-db/blob/main/test/test_midrc.py).
 
@@ -266,7 +257,7 @@ Put provider-specific unit cases in a new `test/test_example.py`. After adding t
 
 Add `Development-Provider-Example.md` using the same **Install → Access → Download → Details** structure as the other provider pages. Then add the new backend to each index:
 
-- [`Development-Providers.md`](Development-Providers): comparison-table row with identifier, extra, credentials, and cache requirements.
+- [`Development-Providers.md`](Development-Providers): comparison-table row with identifier, dependencies, credentials, and cache requirements.
 - [`Development.md`](Development): provider link in its provider list.
 - [`_Sidebar.md`](_Sidebar): link in the provider section.
 - [`Development-CLI-Reference.md`](Development-CLI-Reference): command, argument names, and provider-specific options.

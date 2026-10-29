@@ -2,7 +2,7 @@
 
 [← Providers](Development-Providers)
 
-NeuroPoly's data server (a Forgejo instance) at <https://data.neuro.polymtl.ca>. Source for `npdb convert bagel gitea` and the git/git-annex backend of `npdb download`.
+NeuroPoly's data server (a Forgejo instance) at [https://data.neuro.polymtl.ca](https://data.neuro.polymtl.ca). Source for `npdb convert bagel gitea` and the git/git-annex backend of `npdb download`.
 
 ```mermaid
 sequenceDiagram
@@ -31,7 +31,7 @@ sequenceDiagram
 ## Install
 
 ```bash
-uv sync --active --extra gitea         # py-gitea; `download` is an alias
+uv sync --active
 ```
 
 System tools: `git` and `git-annex` on `PATH`.
@@ -80,7 +80,6 @@ Sparse checkout of the selected sessions, then `git-annex` retrieval when the re
   scripts/benchmark_neurodata.sh --dry-run          # print commands only
   scripts/benchmark_neurodata.sh -g net,api -n 20   # subset of groups
   ```
-
   Run it manually; it contacts the server.
 
   Timed-out calls remain marked `TIMEOUT` and use the configured timeout as their duration (a lower bound, not a completion time). They contribute to summary and per-dataset statistics, including when every call times out. Other failures and skipped calls are excluded from duration statistics.

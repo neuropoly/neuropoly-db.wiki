@@ -23,7 +23,7 @@ sequenceDiagram
 ## Install
 
 ```bash
-uv sync --active --extra zenodo
+uv sync --active
 ```
 
 ## Access

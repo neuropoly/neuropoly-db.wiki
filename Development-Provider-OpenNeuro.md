@@ -25,13 +25,13 @@ sequenceDiagram
 ## Install
 
 ```bash
-uv sync --active --extra openneuro
+uv sync --active
 ```
 
 ## Access
 
 - Public datasets: nothing to do.
-- Private datasets: authenticate `openneuro-py` itself (e.g. `openneuro-py login`). `npdb` does not read `NP_OPENNEURO_TOKEN`.
+- Private datasets: authenticate `openneuro-py` itself (e.g. `openneuro-py login`).
 
 ## Download
 

@@ -38,15 +38,13 @@ sequenceDiagram
 ## Install
 
 ```bash
-uv sync --active --extra midrc
+uv sync --active
 ```
 
 Native tools (see [Environment setup](Development-Environment-Setup#native-tools)):
 
 - `dcm2niix` on `PATH`: **required** to convert DICOM series.
 - `bids-validator`: bundled in npdb wheels; source development uses `bash scripts/install_bids_validator.sh`.
-
-Optional, outside `npdb`: the official [Gen3 Data Client](https://docs.gen3.org/gen3-resources/tools/data-client/) (`gen3-client`) for manual downloads.
 
 ## Access
 
@@ -70,11 +68,11 @@ Registration or access problems: [midrc-support@gen3.org](mailto:midrc-support@g
 
 `npdb convert bagel midrc` accepts three kinds of input:
 
-| Input | Example | Where to get it |
-|-------|---------|-----------------|
-| Discovery dataset URL or ID | `https://data.midrc.org/discovery/H6K0-A61V/`, `H6K0-A61V` | [Discovery](https://data.midrc.org/discovery/) |
-| File GUID | `dg.MD1R/00001e99-cdd5-43d1-871a-09b6f9df5dad` | **Exploration > Data Files > Object Id** ([details](#file-guids)) |
-| Manifest JSON | `./midrc-manifest.json` | **Exploration > Download file manifest** ([details](#manifests)) |
+| Input                       | Example                                                        | Where to get it                                                        |
+| --------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Discovery dataset URL or ID | `https://data.midrc.org/discovery/H6K0-A61V/`, `H6K0-A61V` | [Discovery](https://data.midrc.org/discovery/)                          |
+| File GUID                   | `dg.MD1R/00001e99-cdd5-43d1-871a-09b6f9df5dad`               | **Exploration > Data Files > Object Id** ([details](#file-guids)) |
+| Manifest JSON               | `./midrc-manifest.json`                                      | **Exploration > Download file manifest** ([details](#manifests))  |
 
 ```bash
 npdb convert bagel midrc <input> <output> [--credentials-path <json>] [--cache-dir <cache>] [conversion options]
@@ -103,14 +101,14 @@ gen3-client download-multiple --profile=midrc --manifest=./midrc-manifest.json -
 
 Gen3 assigns a globally unique identifier (GUID) to each uploaded file. The same identifier appears as:
 
-| Context | Field or label |
-|---------|----------------|
-| MIDRC Exploration, Data Files tab | `Object Id` |
-| Gen3 file metadata / download manifest | `object_id` |
-| Gen3 file index (indexd) | `did` |
-| `gen3-client download-single` | `--guid` |
+| Context                                | Field or label |
+| -------------------------------------- | -------------- |
+| MIDRC Exploration, Data Files tab      | `Object Id`  |
+| Gen3 file metadata / download manifest | `object_id`  |
+| Gen3 file index (indexd)               | `did`        |
+| `gen3-client download-single`        | `--guid`     |
 
-To find one: open [Exploration](https://data.midrc.org/explorer), apply filters, select **Data Files**, scroll to **Object Id**, and copy the complete value including `dg.MD1R/`. The example GUID above identifies one ZIP file (not the whole `Open-R1` project); its index record is at <https://data.midrc.org/index/index/dg.MD1R/00001e99-cdd5-43d1-871a-09b6f9df5dad>.
+To find one: open [Exploration](https://data.midrc.org/explorer), apply filters, select **Data Files**, scroll to **Object Id**, and copy the complete value including `dg.MD1R/`. The example GUID above identifies one ZIP file (not the whole `Open-R1` project); its index record is at [https://data.midrc.org/index/index/dg.MD1R/00001e99-cdd5-43d1-871a-09b6f9df5dad](https://data.midrc.org/index/index/dg.MD1R/00001e99-cdd5-43d1-871a-09b6f9df5dad).
 
 Do not use **Patient ID**, **Case ID**, **Study UID**, **Series Uid**, **Submitter Id** or a metadata node `id`: they identify other entities.
 
@@ -140,13 +138,13 @@ Duplicate GUIDs are downloaded once. Empty manifests, malformed entries and miss
 
 Observed without an account for the example GUID:
 
-| Operation | Result |
-|-----------|--------|
-| Browse Exploration and Data Files | works |
-| Read `/index/index/<GUID>` | returns metadata (storage `s3://open-data-midrc/zip/...`, authz `/programs/Open/projects/R1`) |
-| Export a manifest | button reads *Login to download file manifest* |
-| `/user/data/download/<GUID>` | HTTP **401** |
-| Unsigned HEAD on the S3 object | HTTP **403** |
+| Operation                         | Result                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Browse Exploration and Data Files | works                                                                                             |
+| Read `/index/index/<GUID>`      | returns metadata (storage `s3://open-data-midrc/zip/...`, authz `/programs/Open/projects/R1`) |
+| Export a manifest                 | button reads *Login to download file manifest*                                                  |
+| `/user/data/download/<GUID>`    | HTTP **401**                                                                                |
+| Unsigned HEAD on the S3 object    | HTTP **403**                                                                                |
 
 A readable index record does not grant access to the bytes. These checks cover this route and file only.
 

@@ -24,7 +24,7 @@ sequenceDiagram
 ## Install
 
 ```bash
-uv sync --active --extra kaggle
+uv sync --active
 ```
 
 ## Access
@@ -35,8 +35,6 @@ uv sync --active --extra kaggle
   ```bash
   export KAGGLE_USERNAME=<user> KAGGLE_KEY=<key>
   ```
-
-  `npdb` does not read `NP_KAGGLE_USERNAME`/`NP_KAGGLE_KEY` itself.
 
 ## Download
 
