@@ -152,9 +152,9 @@ All `npdb convert bagel` commands accept:
 | `kaggle` | `DATASET OUTPUT` (`user/dataset_name`) | `--cache-dir` (**required**) |
 | `mendeley` | `DATASET OUTPUT` (ID or DOI) | `--token`, `--cache-dir` (optional) |
 | `midrc` | `MANIFEST OUTPUT` (Discovery URL/ID, GUID or manifest path) | `--credentials-path`, `--endpoint`, `--cache-dir` (required for Discovery) |
-| `openneuro` | `DATASET OUTPUT` (e.g. `ds002799`) | `--cache-dir` (optional) |
+| `openneuro` | `DATASET OUTPUT` (e.g. `ds002799`) | `--tag`, `--metadata-only / --full-download`, `--cache-dir` (optional) |
 | `zenodo` | `RECORD OUTPUT` (ID or DOI) | `--cache-dir` (archive-only/large), `--token` |
-| `figshare` | `ARTICLE OUTPUT` (ID, DOI or collection DOI) | `--token` |
+| `figshare` | `ARTICLE OUTPUT` (ID, DOI or collection DOI) | `--token`, `--cache-dir` |
 
 ```bash
 npdb convert bagel local ./my-bids https://example.org/my-bids ./out --access-type public

@@ -180,3 +180,28 @@ Always use the project environment (system `pytest` lacks the dependencies):
 ```
 
 The test suite runs offline. Do not add tests that contact NeuroData or other remote services; mock the providers instead (see `test/test_download.py` for examples patching `npdb.cli.cli.load_dotenv` and the providers).
+
+### Integration snapshots
+
+`test/integration/test_convert_snapshots.py` is the one opt-in exception. It runs the real `npdb convert bagel <provider> ... --mode full-auto --headless` against public datasets and compares the JSON-LD with `test/snapshots/convert/<provider>.jsonld`. No Neurobagel node is needed. The annotation step uses the real headless Playwright browser (`.venv/bin/playwright install chromium`).
+
+| Case | Source |
+|------|--------|
+| `local` | `test/fixtures/datasets/integration_local_bids` (copied to a temporary dir) |
+| `git` | `https://github.com/OpenNeuroDatasets/ds000102/tree/00001` |
+| `openneuro` | `ds000102 --tag 00001` (metadata-only fetch) |
+| `zenodo` | record `4299140` (spine-generic, `--bids-severity-threshold error` for its known `EchoTime` errors) |
+| `figshare` | article `33212928` (CAM003, 226 MB download, cached) |
+| `mendeley` | dataset `yd695ynbdz` (7.5 GB download, cached; `--bids-version 1.9.0 --bids-severity-threshold error` because the source has no `BIDSVersion`, malformed JSON and header-less physio TSVs) |
+| `midrc` | skipped without `NP_MIDRC_CREDENTIALS` or a recorded snapshot |
+
+Kaggle and NeuroData are not covered.
+
+```bash
+NPDB_RUN_INTEGRATION=1 .venv/bin/python -m pytest -q test/integration
+NPDB_RUN_INTEGRATION=1 .venv/bin/python -m pytest -q test/integration -k zenodo
+# Rewrite snapshots after an intended output change, then review the diff:
+NPDB_RUN_INTEGRATION=1 NPDB_UPDATE_SNAPSHOTS=1 .venv/bin/python -m pytest -q test/integration
+```
+
+Downloads are cached in `NPDB_INTEGRATION_CACHE_DIR` (default `~/.cache/npdb/integration`). The cache is also passed as `NP_NPDB_CACHE_DIR`. Random `nb:<uuid>` identifiers are replaced with `nb:uuid-NNNNN` in order of appearance before comparison. Each run also validates the raw output with `bagel.models.Dataset` and checks that no temporary path leaks into it.

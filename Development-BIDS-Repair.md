@@ -36,6 +36,7 @@ Supported repairs are structural, not scientific transformations:
 - Normalize recognized malformed entities and their schema-defined ordering.
 - Rename suffixes only through an explicit alias mapping (`--suffix-alias OLD=NEW`), independently of Neurobagel ontology extensions.
 - Coordinate associated-file renames and supported explicit path references, such as `IntendedFor`.
+- Rewrite case variants of the missing-value marker (for example `N/A`) to `n/a` in a TSV the validator flags with `TSV_VALUE_INCORRECT_TYPE`. Other wrong-type values, including `NA` or empty cells, are left for the user.
 
 Scientific metadata is never inferred. Malformed JSON and ambiguous metadata are reported rather than rewritten.
 

@@ -35,7 +35,7 @@ flowchart TD
 | [MIDRC](Development-Provider-MIDRC)            | `convert bagel midrc`               | Discovery URL/ID, file GUID, manifest | `midrc`            | `NP_MIDRC_CREDENTIALS` (required)                   | required for Discovery |
 | [OpenNeuro](Development-Provider-OpenNeuro)    | `convert bagel openneuro`           | `dsXXXXXX`                          | `openneuro`        | OpenNeuro login (private data)                        | optional               |
 | [Zenodo](Development-Provider-Zenodo)          | `convert bagel zenodo`              | record ID or DOI                      | `zenodo`           | `NP_ZENODO_TOKEN` (restricted records)              | accepted               |
-| [Figshare](Development-Provider-Figshare)      | `convert bagel figshare`            | article ID, DOI, collection DOI       | `figshare` (empty) | `NP_FIGSHARE_TOKEN` (private data)                  | no                     |
+| [Figshare](Development-Provider-Figshare)      | `convert bagel figshare`            | article ID, DOI, collection DOI       | `figshare` (empty) | `NP_FIGSHARE_TOKEN` (private data)                  | optional, verified     |
 
 Every provider page follows the same order: **Install** → **Access** → **Download** → **Details**. A section is left out when there is nothing to say (e.g. no Install for core-only providers).
 
