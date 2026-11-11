@@ -1,53 +1,45 @@
 # Provider: Kaggle
 
-[← Providers](Development-Providers)
+Convert a dataset identified by `user/dataset_name`.
 
-Datasets published on [Kaggle](https://www.kaggle.com/datasets), downloaded with `kagglehub`.
+## Prerequisites
 
-```mermaid
-sequenceDiagram
-  actor User
-  participant CLI as npdb convert bagel kaggle
-  participant Auth as Kaggle credentials
-  participant API as Kaggle API
-  participant Cache as Required cache
-  participant Pipeline as Shared conversion
-  User->>CLI: user/dataset + cache path
-  CLI->>Auth: Read kagglehub credentials
-  CLI->>API: Download complete dataset
-  API-->>Cache: Dataset files
-  CLI->>Cache: Unpack and prepare BIDS root
-  CLI->>Pipeline: Validate, annotate, export
-  Pipeline-->>User: JSON-LD output
-```
-
-## Install
-
-```bash
-uv sync --active
-```
+- Complete [common setup](Development-Providers#common-setup).
 
 ## Access
 
-- Public datasets: nothing to do.
-- Private datasets: create an API token in your Kaggle account settings and expose it the way `kagglehub` expects (`KAGGLE_USERNAME`/`KAGGLE_KEY`, or `~/.kaggle/kaggle.json`):
+> [!WARNING]
+> Kaggle requires credentials. Set them as prescribed below.
 
-  ```bash
-  export KAGGLE_USERNAME=<user> KAGGLE_KEY=<key>
-  ```
+### Local credentials (to `npdb`)
 
-## Download
-
-A cache is **required**: Kaggle datasets are downloaded whole and can be large.
+Add the credentials to your `.env` file (or `export` explicitly).
 
 ```bash
-npdb convert bagel kaggle <user/dataset_name> <output> --cache-dir <cache> [conversion options]
-
-npdb convert bagel kaggle user/dataset_name ./out --cache-dir "$HOME/.cache/npdb-downloads"
-NP_NPDB_CACHE_DIR="$HOME/.cache/npdb-downloads" npdb convert bagel kaggle user/dataset_name ./out --mode auto
+KAGGLE_USERNAME=<user>
+KAGGLE_KEY=<key>
 ```
 
-## Details
+### Global credentials
 
-- Files are downloaded under `<cache>/kaggle/`, then [unpacked and prepared](Development-Provider-Framework#unpacking) and converted.
-- Without a cache the command stops with *A cache directory is required for this provider*.
+Alternatively, save your json credentials under your home directory at `~/.kaggle/kaggle.json`.
+
+## Convert
+
+1. Ensure enough space is available in the cache and output directories to:
+   - Stage the data archives.
+   - Extract the archives' content.
+2. Run:
+
+   ```bash
+   npdb convert bagel kaggle user/dataset_name ./out \
+     --cache-dir "$HOME/.cache/npdb-downloads" --mode assist --headed
+   ```
+
+3. Review annotations and generated JSON-LD.
+4. [Test and publish](Tutorial-4-NeuroData-to-Neurobagel#4-test).
+
+## Reference
+
+- A cache is required: use `--cache-dir` or `NP_NPDB_CACHE_DIR`.
+- Conversion may modify the prepared dataset and invalidate cache.

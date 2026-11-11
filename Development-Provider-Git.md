@@ -1,56 +1,41 @@
 # Provider: Git
 
-[← Providers](Development-Providers)
+Convert a BIDS dataset from a local or online git repository.
 
-Any git repository reachable over HTTP(S), or a local path, containing a BIDS dataset.
+## Prerequisites
 
-```mermaid
-sequenceDiagram
-  actor User
-  participant CLI as npdb convert bagel git
-  participant Git as Git repository
-  participant Prep as Shared preparation
-  participant Bagel as Conversion pipeline
-  User->>CLI: repository URL or local path
-  CLI->>Git: Sparse clone /* (optional pinned ref)
-  Git-->>CLI: Working tree
-  CLI->>Prep: Unpack and normalize dataset layout
-  Prep-->>CLI: Prepared BIDS root
-  CLI->>Bagel: Validate, annotate, export
-  Bagel-->>User: JSON-LD output
-```
-
-## Install
-
-```bash
-uv sync --active
-```
-
-System tool: `git` on `PATH` (checked before every git command).
+- Complete [common setup](Development-Providers#common-setup).
+- `git`.
 
 ## Access
 
-- Public repositories: nothing to do.
-- Private HTTP repositories: export credentials (sent as a basic-auth header):
+> [!IMPORTANT]
+> Public and local repositories need no credentials. Only supply them for access to private repositories.
 
-  ```bash
-  export NP_GIT_USER=<user> NP_GIT_TOKEN=<token>
-  ```
-
-## Download
+Add the credentials to your `.env` file (or `export` explicitly).
 
 ```bash
-npdb convert bagel git <repository> <output> [conversion options]
-
-npdb convert bagel git https://github.com/OpenNeuroDatasets/ds002799.git ./out
-npdb convert bagel git https://github.com/OpenNeuroDatasets/ds002799/tree/<commit> ./out
-npdb convert bagel git https://git.example.org/lab/private-bids.git ./out --mode auto
+NP_GIT_USER=<user>
+NP_GIT_TOKEN=<token>
 ```
 
-The repository is cloned with a sparse checkout of `/*` (everything) into `<output>/git_<owner>_<repo>`, then [unpacked and prepared](Development-Provider-Framework#preparation) and converted.
+## Convert
 
-## Details
+1. Ensure enough space is available in the cache and output directories to:
+   - Stage the data archives.
+   - Extract the archives' content.
+2. Run:
 
-- A `/tree/<ref>` suffix pins a commit or branch: it is stripped from the clone URL, checked out, and appended to the dataset ID.
-- The repository URL is recorded as `RepositoryURL`.
-- `--cache-dir` is optional; metadata-only use does not need it.
+   ```bash
+   npdb convert bagel git https://github.com/OpenNeuroDatasets/ds002799.git ./out \
+     --mode assist --headed
+   ```
+
+3. Review the prepared dataset and generated JSON-LD.
+4. [Test and publish](Tutorial-4-NeuroData-to-Neurobagel#4-test).
+
+## Reference
+
+- Use a `/tree/<ref>` URL suffix to select a commit or branch.
+- The repository is staged under the output directory, unless `--cache-dir` is used.
+- Git metadata can contain unfetched references (annex/lfs/submodule).

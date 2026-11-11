@@ -1,50 +1,45 @@
 # Development: providers
 
-[← Development](Development) · Infrastructure: [Provider framework](Development-Provider-Framework)
+Choose the dataset source, complete common setup, then follow its guide.
 
-Where datasets can come from, and how to use each source. Every provider downloads into `<output>/<provider>_<dataset_id>`, then runs the shared [conversion pipeline](Development-Ingestion). How providers work internally (unpacking, preparation, cache rule, adding a provider) is in [Provider framework](Development-Provider-Framework).
-
-```mermaid
-flowchart TD
-	INPUT[Dataset identifier] --> SOURCE{Where is it hosted?}
-	SOURCE -->|NeuroPoly forge| GITEA[NeuroData]
-	SOURCE -->|Git URL / path| GIT[Git]
-	SOURCE -->|Dataset handle| KAGGLE[Kaggle]
-	SOURCE -->|Dataset ID / DOI| MENDELEY[Mendeley Data]
-	SOURCE -->|Discovery ID / GUID / manifest| MIDRC[MIDRC]
-	SOURCE -->|dsXXXXXX| OPENNEURO[OpenNeuro]
-	SOURCE -->|Record / DOI| ZENODO[Zenodo]
-	SOURCE -->|Article / collection DOI| FIGSHARE[Figshare]
-	GITEA --> SHARED[Shared BIDS preparation and conversion]
-	GIT --> SHARED
-	KAGGLE --> SHARED
-	MENDELEY --> SHARED
-	MIDRC --> SHARED
-	OPENNEURO --> SHARED
-	ZENODO --> SHARED
-	FIGSHARE --> SHARED
-	SHARED --> JSONLD[Neurobagel JSON-LD]
-```
-
-| Provider                                      | Command                               | Identifier                            | Dependencies         | Credentials                                           | Cache                  |
-| --------------------------------------------- | ------------------------------------- | ------------------------------------- | -------------------- | ----------------------------------------------------- | ---------------------- |
-| [NeuroData](Development-Provider-NeuroData)    | `convert bagel gitea`, `download` | dataset name                          | `gitea`            | `NP_GITEA_APP_*` (required)                         | no                     |
-| [Git](Development-Provider-Git)                | `convert bagel git`                 | repository URL or path                | `git` (empty)      | `NP_GIT_USER`/`NP_GIT_TOKEN` (private HTTP repos) | optional               |
-| [Kaggle](Development-Provider-Kaggle)          | `convert bagel kaggle`              | `user/dataset_name`                 | `kaggle`           | Kaggle API credentials (private data)                 | **required**     |
-| [Mendeley Data](Development-Provider-Mendeley) | `convert bagel mendeley`            | dataset ID or DOI                     | `mendeley` (empty) | `NP_MENDELEY_ACCESS_TOKEN` (restricted data)        | optional, verified     |
-| [MIDRC](Development-Provider-MIDRC)            | `convert bagel midrc`               | Discovery URL/ID, file GUID, manifest | `midrc`            | `NP_MIDRC_CREDENTIALS` (required)                   | required for Discovery |
-| [OpenNeuro](Development-Provider-OpenNeuro)    | `convert bagel openneuro`           | `dsXXXXXX`                          | `openneuro`        | OpenNeuro login (private data)                        | optional               |
-| [Zenodo](Development-Provider-Zenodo)          | `convert bagel zenodo`              | record ID or DOI                      | `zenodo`           | `NP_ZENODO_TOKEN` (restricted records)              | accepted               |
-| [Figshare](Development-Provider-Figshare)      | `convert bagel figshare`            | article ID, DOI, collection DOI       | `figshare` (empty) | `NP_FIGSHARE_TOKEN` (private data)                  | optional, verified     |
-
-Every provider page follows the same order: **Install** → **Access** → **Download** → **Details**. A section is left out when there is nothing to say (e.g. no Install for core-only providers).
+| Provider | Input | Required setup |
+|----------|-------|----------------|
+| [NeuroData](Development-Provider-NeuroData) | Lab dataset name | VPN, SSH key, NeuroData read token |
+| [Git](Development-Provider-Git) | Repository URL or local path | Git; credentials for private HTTP repositories |
+| [Kaggle](Development-Provider-Kaggle) | `user/dataset_name` | Cache; account credentials when required |
+| [Mendeley Data](Development-Provider-Mendeley) | Dataset ID | Access token for restricted data |
+| [MIDRC](Development-Provider-MIDRC) | Discovery ID/URL, file GUID, or manifest | Registration, credentials, DICOM tools; cache for Discovery |
+| [OpenNeuro](Development-Provider-OpenNeuro) | `dsXXXXXX` | Client authentication for private datasets |
+| [Zenodo](Development-Provider-Zenodo) | Record ID or DOI | Token for restricted data |
+| [Figshare](Development-Provider-Figshare) | Article ID or DOI, collection DOI | Token for restricted data |
 
 ## Common setup
 
-```bash
-uv sync --active
-cp template.env .env       	# fill in the provider's variables
-set -a; source .env; set +a # providers other than NeuroData read the environment only
-```
+Prerequisite: [development environment](Development-Environment-Setup).
 
-All provider commands share the conversion options (`--mode`, `--bids-version`, `--suffix-alias`, `--bids-severity-threshold`, ...): see [CLI reference](Development-CLI-Reference#npdb-convert-bagel-shared-options).
+1. Add only the provider's required credential values to your environment.
+   If using a local `.env`, export it before non-NeuroData commands:
+
+   ```bash
+   set -a
+   source .env
+   set +a
+   ```
+
+   Do not create or export a credentials file for public sources that need none.
+2. Set a cache when required by the chosen provider:
+
+   ```bash
+   export NP_NPDB_CACHE_DIR="$HOME/.cache/npdb-downloads"
+   ```
+
+3. Follow the provider procedure, then review output and
+   [test/publish it](Tutorial-4-NeuroData-to-Neurobagel#4-test).
+
+## Reference
+
+- Conversion options are shared.
+- Provider pages cover only access, inputs, and source-specific requirements.
+- Publish all options in the provider's [CLI help](Development-CLI-Reference).
+- Use caching to ligthen large datasets download when possible.
+- Indicate when users need to budget for caching, staging, extraction and downloads.

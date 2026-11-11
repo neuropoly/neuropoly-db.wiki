@@ -1,69 +1,25 @@
 # Publish a NeuroData dataset on Neurobagel
 
-This part is for **curators**: people who add or update datasets so others can find them in Neurobagel. You will take a BIDS dataset from NeuroData, clean its participant information, convert it to Neurobagel's format, test it on your own Neurobagel node, and submit it.
+For curators adding or updating catalogue metadata.
 
-Details for every step are in the [Development](Development) pages linked below.
+Prerequisites: a [development environment](Development-Environment-Setup),
+[NeuroData access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md),
+and a [development node](Development-Neurobagel-Deployment).
 
-```mermaid
-sequenceDiagram
-  actor Curator
-  participant Forge as NeuroData
-  participant CLI as npdb
-  participant Browser as Annotation tool
-  participant Node as Local Neurobagel node
-  participant Seeds as Seed datasets repository
-  Curator->>Forge: Inspect dataset and participant table
-  Curator->>CLI: repair bids --dry-run
-  CLI-->>Curator: Proposed structural repairs
-  Curator->>CLI: standardize bids
-  CLI-->>Curator: Standardized participants files
-  Curator->>Forge: Commit curated BIDS metadata
-  Curator->>CLI: convert bagel gitea --mode assist
-  CLI->>Forge: Clone dataset metadata
-  CLI->>Browser: Annotate and ask for confirmation
-  Browser-->>Curator: Confirm/review annotations
-  CLI-->>Curator: JSON-LD output
-  Curator->>Node: Load JSON-LD and verify query results
-  Curator->>Seeds: Submit JSON-LD pull request
-```
-
-## Before you start
-
-- [Development environment](Development-Environment-Setup), including the Rust BIDS validator and browser automation (`uv sync --active --dev --all-extras`, `uv run playwright install --with-deps chromium`).
-- A NeuroData account with an SSH key and token, saved in `.env` ([Get access](https://github.com/neuropoly/neuropoly-db/blob/main/docs/get-access.md)):
-
-  ```bash
-  NP_GITEA_APP_URL=https://data.neuro.polymtl.ca
-  NP_GITEA_APP_USER=<username>
-  NP_GITEA_APP_TOKEN=<token>
-  ```
-
-- A [development Neurobagel node](Development-Neurobagel-Deployment) running on <http://localhost:9000>.
-
-## 1. Look at the dataset
-
-Clone the metadata (no imaging data needed) and check what the participants table looks like:
+## 1. Inspect the dataset
 
 ```bash
 git clone git@data.neuro.polymtl.ca:datasets/<dataset>.git
 cd <dataset>
 head participants.tsv
 cat dataset_description.json
-```
-
-Neurobagel needs at least a `participant_id` column, and benefits from `age`, `sex` and `diagnosis` columns, plus a `dataset_description.json` with a `Name`.
-
-## 2. Check the BIDS structure
-
-Preview the automatic structural repairs; nothing is written:
-
-```bash
 npdb repair bids . --dry-run
 ```
 
-Read the plan. If repairs look right, they will be applied during conversion. More in [BIDS validation and repair](Development-BIDS-Repair).
+Check participant IDs, available age/sex/diagnosis data, and the repair plan.
+Keep a copy before applying changes; standardization and conversion can edit metadata.
 
-## 3. Standardize the participants table
+## 2. Standardize participants
 
 ```bash
 npdb standardize bids . --dry-run
@@ -71,34 +27,41 @@ npdb standardize bids .
 git diff participants.tsv participants.json
 ```
 
-If columns use lab-specific names, write a header map (`{"age": ["age_at_scan"]}`) and pass `--header-map`. More in [Participants standardization](Development-Standardization).
+Review the changes and submit the cleaned metadata through the dataset's
+branch/pull-request process before converting the remote dataset.
+For custom column names, use a
+[header map](Development-Standardization#header-map).
 
-Commit the cleaned files back to NeuroData following the dataset's contribution rules (branch + pull request).
+## 3. Convert
 
-## 4. Convert to Neurobagel
-
-Start in assisted mode: the browser opens the Neurobagel annotation tool and asks you to confirm each step.
+From a folder with your NeuroData `.env`, run:
 
 ```bash
-cd ..
 npdb convert bagel gitea <dataset> ./bagel-out --mode assist --headed
 ```
 
-The command clones the dataset from NeuroData, repairs and validates it, annotates it, and writes JSON-LD files into `./bagel-out`. Annotation modes and imaging modality handling are explained in [Ingestion](Development-Ingestion).
+Review the annotation in the browser and the generated JSON-LD and provenance.
+If the lab endpoint requires the certificate workaround, see
+[NeuroData SSL reference](Development-Provider-NeuroData#ssl).
 
-## 5. Test on your node
+## 4. Test
 
-```bash
-cp ./bagel-out/*.jsonld /path/to/neuropoly-db/seed-datasets/
-cd /path/to/neuropoly-db
-docker compose restart init_data && sleep 5
-docker compose restart graph api query_federation proxy
-```
+1. Copy the generated `.jsonld` files into your development node's `seed-datasets/`.
+2. Follow [Reload datasets](Development-Neurobagel-Node-Management#reload-datasets).
+3. Submit a query at <http://localhost:9000> and check subject counts,
+   ages, sexes, diagnoses, and imaging labels.
 
-Open <http://localhost:9000>, click **Submit Query**, and check your dataset: number of subjects, ages, sexes, diagnoses, imaging modality labels.
+## 5. Submit
 
-## 6. Submit
+Open a pull request with the JSON-LD files in the
+[seed datasets repository](https://github.com/neuropoly/neurobagel-datasets).
+Ask node administrators to deploy the accepted changes.
 
-Open a pull request adding the JSON-LD files to the [seed datasets repository](https://github.com/neuropoly/neurobagel-datasets), and ask the node administrators to redeploy <https://data.neuro.polymtl.ca/bagel>.
+## Reference
 
-Next: [Part 5 - Curate external datasets with npdb](Tutorial-5-npdb-Automation)
+The participant table needs `participant_id`; useful descriptors include age,
+sex, and diagnosis. Dataset metadata needs a name and an access/landing URL.
+For local datasets or annotation-mode choices, use
+[Ingestion](Development-Ingestion).
+
+Next: [Curate external datasets](Tutorial-5-npdb-Automation).
