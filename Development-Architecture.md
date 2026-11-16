@@ -50,13 +50,27 @@ block-beta
 
 ## Native validator contract
 
-`npdb` uses [`bids-validator-rs`](https://github.com/rordenlab/bids-validator-rs), on a [version pinned by a git submodule](../tools/bids-validator-rust/). Scripts that automate building, validation and packaging are available [aside the submodule](../tools/).
+`npdb` bundles [`bids-validator-rs`](https://github.com/rordenlab/bids-validator-rs)
+from the pinned [source submodule](../tools/bids-validator-rust/) or an
+acquired release. The [`validator builder`](../tools/build_validator.py) and
+[`wheel builder`](../tools/build_wheels.py) package the matching executable,
+schema, identity, and provenance. The default
+`auto` acquisition order is:
 
-**Wheels are built using the [`build_wheels.py`](../tools/build_wheels.py) script, bundling the selected Rust validator and its matching schema and identity. The `bids-validator-rs` version is either built locally or downloaded, in order of priority:**
+1. The latest stable GitHub release compatible with the target platform.
+2. The latest AppVeyor build, if its artifact is compatible and its
+   source-bound provenance matches the exact source commit and matching
+   schema/notices. The helper records archive and executable SHA-256 hashes in
+   the bundle inventory, which the runtime verifies.
+3. A native build from the pinned source submodule.
+4. A supported cross-build from that source; Windows builds from Linux use
+   cargo-xwin when available, while other Rust cross-targets require a
+   configured target linker.
 
-1. The latest stable GitHub release.
-2. Pinned AppVeyor artifact, if available and compatible.
-3. Built from source from the submodule.
+> [!IMPORTANT]
+> Use `--validator-source github`, `appveyor`, or `local` to select only that
+> route. The `NPDB_VALIDATOR_SOURCE` and `NPDB_VALIDATOR_VERSION` environment
+> variables provide the same selections.
 
 ## Specialist reference
 

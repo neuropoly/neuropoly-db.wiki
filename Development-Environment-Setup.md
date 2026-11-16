@@ -32,13 +32,13 @@ Choose one setup procedure, then run the verification steps.
 - `git`.
 - `git-annex`.
 
-### Linux ARM64
+### Building from validator source
 
 #### Additional prerequisites
 
 - Rust 1.90+.
 - Cargo.
-- Native linker (like `ld`).
+- A native linker (such as `ld`).
 
 ### Setup
 
@@ -57,7 +57,6 @@ Choose one setup procedure, then run the verification steps.
    bash scripts/install_bids_validator.sh
    ```
 
-   On Linux ARM64, add `--validator-source local`.
 
 4. For browser-assisted annotation, install Chromium:
 
@@ -105,22 +104,31 @@ Do not run live provider conversions to verify documentation.
 
 ### Native tools
 
-Editable dependency installation does not rebuild the `bids-validator`. The installer
-downloads the latest stable GitHub release or reuses its verified matching bundle.
+Editable dependency installation does not rebuild the `bids-validator`. The
+installer and builders acquire a validator bundle whose executable, schema,
+identity, and provenance correspond to the same release. Installed runtimes use
+that bundle offline; they do not check for updates.
 
-Build `npdb` with a custom validator using the command:
+Build a validator bundle from the checkout:
 
 ```bash
-uv run npdb build --validator-source <source>
+python tools/build_validator.py --output DIR
 ```
 
-Use the table below to select the right validator source.
+To install it directly into a prefix:
 
-| Selection | Installer option |
-|---|---|
-| Specific GitHub release | `--validator-version <tag>` |
-| Approved AppVeyor binary | `--validator-source appveyor` |
-| Pinned source, including Linux ARM64 | `--validator-source local` |
+```bash
+python tools/build_validator.py --install PREFIX
+```
+
+Both `tools/build_validator.py` and `tools/build_wheels.py` accept the following
+selection options and environment variables:
+
+| Selection | Option | Environment | Default |
+|---|---|---|---|
+| Acquisition route | `--validator-source auto\|github\|appveyor\|local` | `NPDB_VALIDATOR_SOURCE` | `auto` |
+| GitHub release tag | `--validator-version TAG` | `NPDB_VALIDATOR_VERSION` | Latest stable compatible release |
+| Verified Windows CRT directory | `--windows-runtime-dir DIR` | `NPDB_WINDOWS_RUNTIME_DIR` | Automatically downloaded pinned CRT |
 
 **Wheel builds and cross-compilation have a separate
 [procedure](Development-Building-Wheels).**

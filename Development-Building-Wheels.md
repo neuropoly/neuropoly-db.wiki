@@ -7,12 +7,11 @@
 - Python 3.12+.
 - Git checkout of the [`npdb`](https://github.com/neuropoly/neuropoly-db) repository.
 - uv python manager.
-- Rust 1.90+.
+- Rust 1.90+ with Cargo.
 
-### Optional (linux cross-compilation):
+### Optional (Linux foreign-architecture builds)
 
-- Docker with QEMU platforms.
-- Native linker for Rust.
+- Docker with emulation for the target architecture.
 
 ## Build and verify
 
@@ -22,7 +21,9 @@
    git submodule update --init --recursive -- tools/bids-validator-rust
    ```
 
-2. Build for your current platform:
+2. Build for your current platform. By default, the builder selects a compatible
+   validator bundle using the acquisition order in
+   [Validator selection](#validator-selection):
 
    ```bash
    python tools/build_wheels.py --verify
@@ -40,29 +41,29 @@
 
 ## Building a Windows wheel from Linux
 
-### Local cross-compilation
+### Source cross-compilation
 
-#### Prerequisites:
+#### Prerequisites
 
-- Clang/LLVM.
-- cargo-xwin.
+Install the cross-build tools:
+
+```bash
+sudo apt-get install -y clang lld llvm
+cargo install --locked cargo-xwin
+rustup target add x86_64-pc-windows-msvc
+```
 
 #### Build steps
 
-1. Install the cross-build tools:
+Force the pinned-source Windows cross-build:
 
-   ```bash
-   sudo apt-get install -y clang lld llvm
-   cargo install --locked cargo-xwin
-   rustup target add x86_64-pc-windows-msvc
-   ```
+```bash
+python tools/build_wheels.py --targets windows-x86_64 \
+   --validator-source local --cross-compile-windows
+```
 
-2. Build the validator with cross-compiling tools activated:
-
-   ```bash
-   python tools/build_wheels.py --targets windows-x86_64 \
-     --validator-source local --cross-compile-windows
-   ```
+> [!IMPORTANT]
+> Use `--windows-runtime-dir DIR` to supply a verified local CRT override.
 
 ## `build_wheels.py` command reference
 
@@ -74,6 +75,7 @@
 |`--output`| destination for built wheels |
 |`--verify`| check the wheel after building |
 |`--verify-existing`| check an existing wheel |
+|`--cross-compile-windows`| enable cargo-xwin source fallback for Windows x86-64 from Linux |
 
 - Foreign-architecture builds (aka `arm64` vs `x86_64`) need Docker emulation.
 - MacOS and Windows wheels must be verified on a compatible host with
@@ -83,19 +85,23 @@
 
 | Option | Environment | Default |
 |---|---|---|
-| `--validator-source github\|appveyor\|local` | `NPDB_VALIDATOR_SOURCE` | `github` |
-| `--validator-version <tag>` | `NPDB_VALIDATOR_VERSION` | Latest stable GitHub release |
-| `--windows-runtime-dir <directory>` | `NPDB_WINDOWS_RUNTIME_DIR` | Checksum-pinned Microsoft CRT download |
+| `--validator-source auto\|github\|appveyor\|local` | `NPDB_VALIDATOR_SOURCE` | `auto` |
+| `--validator-version TAG` | `NPDB_VALIDATOR_VERSION` | Latest stable compatible GitHub release |
+| `--windows-runtime-dir DIR` | `NPDB_WINDOWS_RUNTIME_DIR` | Automatically downloaded pinned CRT |
 
 #### Validator sources
 
-- `github`: checksum-verified official release; schema and notices match its commit.
-- `appveyor`: approved pinned jobs and notice snapshot.
-- `local`: compile the unchanged pinned submodule.
+- `auto`: latest stable compatible release on Github or build on AppVeyor (in order of precedence).
+- `github`: use only the selected GitHub release. An explicit tag must be
+  available and compatible; it fails rather than selecting another source.
+- `appveyor`: query the latest AppVeyor build and use only an artifact with
+  source-bound provenance matching the exact source commit and matching
+  schema/notices.
+- `local`: compile the unchanged pinned submodule locally.
 
 ### Windows redistribution
 
-Windows builds required DLLs from Microsoft's pinned x64 CRT VSIX.
+Windows builds use Microsoft's pinned x64 CRT VSIX.
 
 - Verified downloads are cached under `NPDB_VALIDATOR_CACHE` (default: `build/artifact-cache/windows-runtime/`).
 - For controlled inputs, `--windows-runtime-dir` bypasses downloads. Supply:
@@ -154,8 +160,9 @@ Windows builds required DLLs from Microsoft's pinned x64 CRT VSIX.
 
    - `Install Docker ...` or `Cannot connect to the Docker daemon`:
      [Restore Docker access](#restore-docker-access).
-   - `No GitHub asset for linux-arm64`:
-     [Build Linux ARM64](#build-linux-arm64).
+   - Validator acquisition or source-build fallback failed:
+     read the reported source, platform, and checksum diagnostics before
+     choosing a forced source or [collecting a failure report](#collect-a-failure-report).
    - `Foreign-platform wheels cannot be verified on this host`, when building
      Windows from Linux: [Verify a Windows wheel](#verify-a-windows-wheel).
    - Any other error, or a generic `Command failed ...`:
@@ -182,10 +189,7 @@ Windows builds required DLLs from Microsoft's pinned x64 CRT VSIX.
 4. Repeat step 2 of [Find your failure](#find-your-failure). A printed build exit
    status of `0` confirms the repair worked.
 
-### Build Linux ARM64
-
-Use this path for `No GitHub asset for linux-arm64`. It selects compilation from
-the pinned source rather than a release download.
+### Force a Linux ARM64 source build
 
 1. Confirm `docker info` succeeds. If it does not, complete
    [Restore Docker access](#restore-docker-access) first.
@@ -216,12 +220,12 @@ You need a Windows x86-64 computer with Python 3.12+ and the same source checkou
    ```bash
    set -o pipefail
    python tools/build_wheels.py --targets windows-x86_64 \
-     --validator-source github 2>&1 | tee wheel-build.log
+     --validator-source auto 2>&1 | tee wheel-build.log
    echo "Build exit status: $?"
    ```
 
    If you specifically need local Rust compilation, use the command in
-   [Local cross-compilation](#local-cross-compilation) instead.
+   [Source cross-compilation](#source-cross-compilation) instead.
    Do not continue if the build fails.
 
 2. Copy `dist/wheels/windows-x86_64/` from Linux into
@@ -291,18 +295,19 @@ setting it on the host does not enable container tracebacks.
 
 ## Updating the validator
 
-Keep the pinned submodule, `src/npdb/external/validator-source.json`, source-tree
-digest, and `validator-appveyor.json` consistent for AppVeyor/local builds. Review artifact source
-revision, hashes, runtime requirements, and license notices before approval.
-Never patch upstream Rust/Cargo sources in place.
+Keep the pinned validator submodule and its source-tree digest unchanged during
+ordinary builds. Review the acquired artifact's source revision, checksums,
+runtime requirements, matching schema, and notices. Never patch upstream
+Rust/Cargo sources in place.
 
 To regenerate the notice snapshot after a dependency/source update:
 
 ```bash
+mkdir -p build
 cargo metadata --locked --format-version 1 \
-  --manifest-path tools/bids-validator-rust/Cargo.toml > /tmp/validator-metadata.json
+  --manifest-path tools/bids-validator-rust/Cargo.toml > build/validator-metadata.json
 
-python tools/validator_appveyor.py --write-notices /tmp/validator-metadata.json
+python tools/validator_appveyor.py --write-notices build/validator-metadata.json
 ```
 
 Review the snapshot and update its manifest hash. Source archives generated by
